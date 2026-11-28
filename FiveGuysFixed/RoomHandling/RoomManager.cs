@@ -1,13 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Xml;
-using Microsoft.Xna.Framework;
 using FiveGuysFixed.GameStates;
 using FiveGuysFixed.Enemies;
-using FiveGuysFixed.Weapons___Items;
-using FiveGuysFixed.Blocks;
-using System;
 using FiveGuysFixed.Common;
-using FiveGuysFixed.Projectiles;
 using FiveGuysFixed.Config;
 
 namespace FiveGuysFixed.RoomHandling
@@ -18,53 +15,11 @@ namespace FiveGuysFixed.RoomHandling
 
         public RoomContents getCurrentRoom() { return rooms[GameState.currentRoomID]; }
 
-        public void SwitchRoomWithDifficulty(int newRoomID)
+        // (re)loads every room from the XML, so enemies and items come back
+        public void LoadRooms()
         {
-            if (!rooms.ContainsKey(newRoomID)) return;
-
-            // Clear projectiles from current room
-            rooms[GameState.currentRoomID].Projectiles.Clear();
-
-            // Set the new room ID
-            GameState.currentRoomID = newRoomID;
-
-            // Apply Hell Mode if enabled
-            if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
-            {
-                // Store original enemy positions before replacing
-                List<Vector2> enemyPositions = new List<Vector2>();
-                foreach (var enemy in rooms[newRoomID].Enemies)
-                {
-                    enemyPositions.Add(enemy.Position);
-                }
-
-                // Clear current enemies
-                rooms[newRoomID].Enemies.Clear();
-
-                // Create Aquamentus at each position
-                foreach (var position in enemyPositions)
-                {
-                    // Use the proper Animation namespace instead of Sprites
-                    var aquamentusSprite = new FiveGuysFixed.Animation.Sprite(
-                        GameState.contentLoader.BossTexture,
-                        64, 0, 32, 32, 4
-                    );
-
-                    var aquamentusAttackSprite = new FiveGuysFixed.Animation.Sprite(
-                        GameState.contentLoader.BossTexture,
-                        0, 0, 32, 32, 2
-                    );
-
-                    var aquamentus = new FiveGuysFixed.Enemies.Aquamentus(
-                        position,
-                        aquamentusSprite,
-                        aquamentusAttackSprite,
-                        rooms[newRoomID].Projectiles
-                    );
-
-                    rooms[newRoomID].Enemies.Add(aquamentus);
-                }
-            }
+            rooms.Clear();
+            LoadRoomsFromXML(Path.Combine(AppContext.BaseDirectory, "Content", "RoomDirectory.xml"));
         }
 
         public void LoadRoomsFromXML(string filePath)
@@ -98,14 +53,25 @@ namespace FiveGuysFixed.RoomHandling
             if (!rooms.ContainsKey(newRoomID)) return;
             rooms[GameState.currentRoomID].Projectiles.Clear();
             GameState.currentRoomID = newRoomID;
+
+            if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
+                ApplyHellMode(rooms[newRoomID]);
         }
 
+        // Hell mode: every enemy becomes Aquamentus. Bosses already there are kept, so they keep their damage.
+        public static void ApplyHellMode(RoomContents room)
+        {
+            for (int i = 0; i < room.Enemies.Count; i++)
+            {
+                if (room.Enemies[i] is not Aquamentus)
+                    room.Enemies[i] = RoomContents.NewAquamentus(room.Enemies[i].Position, room.Projectiles);
+            }
+        }
+
+        // returns -1 when there is no room in that direction
         public int TryGetNeighborRoomID(Dir dir)
         {
-            int neighborRoomID = -1;
-            rooms[GameState.currentRoomID].Neighbors.TryGetValue(dir, out neighborRoomID);
-            return neighborRoomID;
+            return rooms[GameState.currentRoomID].Neighbors.TryGetValue(dir, out int id) ? id : -1;
         }
-
     }
 }

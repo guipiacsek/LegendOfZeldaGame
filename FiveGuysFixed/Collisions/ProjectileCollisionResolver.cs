@@ -38,10 +38,10 @@ public class ProjectileCollisionResolver
         {
             GameState.roomManager.getCurrentRoom().Projectiles.Remove(proj);
             enemy.TakeDamage(1);
-        }
-        if (proj is Boomerang)
-        {
-            ContentLoader.hitSound.Play();
+            if (proj is Boomerang)
+            {
+                ContentLoader.hitSound.Play();
+            }
         }
     }
 }

@@ -16,10 +16,10 @@ namespace FiveGuysFixed.GameStates
         {
             this.game = game;
 
-            // Apply Hell Mode if active
+            // covers starting a Hell game in room 1; safe to repeat because existing bosses are kept
             if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
             {
-                game.ReplaceAllEnemiesWithAquamentus();
+                RoomHandling.RoomManager.ApplyHellMode(GameState.roomManager.getCurrentRoom());
             }
         }
 

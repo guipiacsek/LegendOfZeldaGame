@@ -82,38 +82,8 @@ namespace FiveGuysFixed.Projectiles
             {
                 Vector2 returnTarget;
 
-                if (isLinkBoomerang)
-                {
-                    //return to Link instead of Goriya
-                    returnTarget = GameState.PlayerState.position;
-                }
-                else
-                {
-
-                    try
-                    {
-
-                        var xField = owner.GetType().GetField("x", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                        var yField = owner.GetType().GetField("y", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-
-                        if (xField != null && yField != null)
-                        {
-                            double x = (double)xField.GetValue(owner);
-                            double y = (double)yField.GetValue(owner);
-                            returnTarget = new Vector2((float)x, (float)y);
-                        }
-                        else
-                        {
-
-                            returnTarget = startPosition;
-                        }
-                    }
-                    catch
-                    {
-
-                        returnTarget = startPosition;
-                    }
-                }
+                // Link's boomerang returns to Link, a Goriya's returns to that Goriya
+                returnTarget = isLinkBoomerang ? GameState.PlayerState.position : owner.Position;
 
 
                 Vector2 directionToTarget = returnTarget - position;
@@ -133,8 +103,8 @@ namespace FiveGuysFixed.Projectiles
             sprite.Update(gameTime);
 
 
-            if (position.X < -50 || position.X > 1300 ||
-                position.Y < -50 || position.Y > 750)
+            if (position.X < -50 || position.X > GameState.WindowWidth + 20 ||
+                position.Y < -50 || position.Y > GameState.WindowHeight + 20)
             {
                 isFinished = true;
             }

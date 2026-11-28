@@ -138,11 +138,11 @@ namespace FiveGuysFixed.RoomHandling
                 playerBlockCollisionResolver.Resolve(GameState.Player, block);
             }
 
+            // collisions only; Game1.UpdateProjectiles moves projectiles once per frame
             var projectiles = GameState.roomManager.getCurrentRoom().Projectiles;
             for (int i = 0; i < projectiles.Count; i++)
             {
                 var projectile = projectiles[i];
-                projectile.Update(gameTime);
                 projectileCollisionResolver.ResolvePlayerHit(GameState.Player, projectile);
 
                 var enemies = GameState.roomManager.getCurrentRoom().Enemies.ToList();
@@ -161,7 +161,6 @@ namespace FiveGuysFixed.RoomHandling
 
                 foreach (var block in GameState.roomManager.getCurrentRoom().Blocks)
                 {
-                    block.Update(gameTime);
                     enemyBlockCollisionResolver.Resolve(enemy, block);
                 }
 

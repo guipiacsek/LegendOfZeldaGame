@@ -26,10 +26,6 @@ namespace FiveGuysFixed.Blocks
             currentTime = 0;
         }
 
-        public bool IsCollidable()
-        {
-            return false;
-        }
 
         public void Draw(SpriteBatch spriteBatch)
         {

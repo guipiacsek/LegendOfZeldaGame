@@ -10,11 +10,13 @@ namespace FiveGuysFixed.GameStates
         private Game1 game;
         private KeyboardState previousState;
         private KeyboardState currentState;
+        private GamePadState previousPad;
 
         public PauseState(Game1 game)
         {
             this.game = game;
             previousState = Keyboard.GetState();
+            previousPad = GamePad.GetState(PlayerIndex.One);
         }
 
         public void LoadContent(ContentManager content)
@@ -25,12 +27,16 @@ namespace FiveGuysFixed.GameStates
         public void Update(GameTime gameTime)
         {
             currentState = Keyboard.GetState();
+            GamePadState pad = GamePad.GetState(PlayerIndex.One);
 
-            if (currentState.IsKeyDown(Keys.Enter) && !previousState.IsKeyDown(Keys.Enter))
+            bool enter = currentState.IsKeyDown(Keys.Enter) && !previousState.IsKeyDown(Keys.Enter);
+            bool start = pad.IsButtonDown(Buttons.Start) && !previousPad.IsButtonDown(Buttons.Start);
+            if (enter || start)
             {
                 GameStateManager.SetState(new GamePlayState(game));
             }
             previousState = currentState;
+            previousPad = pad;
         }
 
         public void Draw(SpriteBatch spriteBatch)

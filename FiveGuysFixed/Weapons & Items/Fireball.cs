@@ -14,8 +14,8 @@ namespace FiveGuysFixed.Projectiles
         private bool isFinished;
         private int currentTime;
 
-        private const int flightTime = 70; // move for 70 frames
-        private const int stillTime = 20; // wait 20 frames, then vanish
+        private const int flightTime = 35; // move for 35 frames
+        private const int stillTime = 10; // wait 10 frames, then vanish
 
         public Fireball(Texture2D texture, float startX, float startY, Vector2 velocity)
         {

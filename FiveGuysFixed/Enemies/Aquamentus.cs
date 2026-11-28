@@ -88,11 +88,11 @@ namespace FiveGuysFixed.Enemies
             if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
             {
                 // in Hell Mode, shoot 5 fireballs in a spread pattern
-                Fireball top = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 80, new Vector2(-2.5f, -0.5f));
-                Fireball topMid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 40, new Vector2(-2.5f, -0.25f));
-                Fireball mid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y, new Vector2(-2.5f, 0));
-                Fireball botMid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 40, new Vector2(-2.5f, 0.25f));
-                Fireball bot = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 80, new Vector2(-2.5f, 0.5f));
+                Fireball top = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 80, new Vector2(-5f, -1f));
+                Fireball topMid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 40, new Vector2(-5f, -0.5f));
+                Fireball mid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y, new Vector2(-5f, 0));
+                Fireball botMid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 40, new Vector2(-5f, 0.5f));
+                Fireball bot = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 80, new Vector2(-5f, 1f));
 
                 projectiles.Add(top);
                 projectiles.Add(topMid);
@@ -103,9 +103,9 @@ namespace FiveGuysFixed.Enemies
             else
             {
                 // original behavior for non-Hell Mode
-                Fireball top = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 70, new Vector2(-2, 0));
-                Fireball mid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y, new Vector2(-2, 0));
-                Fireball bot = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 70, new Vector2(-2, 0));
+                Fireball top = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y - 70, new Vector2(-4, 0));
+                Fireball mid = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y, new Vector2(-4, 0));
+                Fireball bot = new Fireball(aquamentusAttackSprite.Texture, Position.X, Position.Y + 70, new Vector2(-4, 0));
 
                 projectiles.Add(top);
                 projectiles.Add(mid);

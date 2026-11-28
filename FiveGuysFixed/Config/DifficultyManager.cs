@@ -32,54 +32,8 @@ namespace FiveGuysFixed.Config
         public void SetDifficulty(GameDifficulty difficulty)
         {
             CurrentDifficulty = difficulty;
-
-            // Apply difficulty settings
-            switch (difficulty)
-            {
-                case GameDifficulty.Easy:
-                    ApplyEasyMode();
-                    break;
-                case GameDifficulty.Hard:
-                    ApplyHardMode();
-                    break;
-                case GameDifficulty.Hell:
-                    ApplyHellMode();
-                    break;
-            }
-        }
-
-        private void ApplyEasyMode()
-        {
-            if (GameState.Game != null)
-            {
-                GameState.Game.AquamentusModeEnabled = false;
-            }
-        }
-
-        private void ApplyHardMode()
-        {
-            if (GameState.Game != null)
-            {
-                GameState.Game.AquamentusModeEnabled = false;
-            }
-
-        }
-
-        private void ApplyHellMode()
-        {
-            if (GameState.Game != null)
-            {
-                GameState.Game.AquamentusModeEnabled = true;
-
-                // If we're in gameplay, apply the Aquamentus transformation
-                if (GameStateManager.CurrentState is GamePlayState)
-                {
-                    GameState.Game.ReplaceAllEnemiesWithAquamentus();
-                }
-
-                GameState.darkMode = true;
-
-            }
+            // Hell mode plays in the dark; enemies become Aquamentus in RoomManager.SwitchRoom
+            GameState.darkMode = difficulty == GameDifficulty.Hell;
         }
 
         public float GetEnemySpeedMultiplier()

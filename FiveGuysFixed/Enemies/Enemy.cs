@@ -19,7 +19,7 @@ namespace FiveGuysFixed.Enemies
         {
             health = health - damage;
 
-            if (health < 0)
+            if (health <= 0)
             {
                 GameState.roomManager.getCurrentRoom().Enemies.Remove(this);
             }

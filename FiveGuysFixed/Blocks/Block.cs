@@ -29,10 +29,6 @@ namespace FiveGuysFixed.Blocks
             scaleOffset = new Vector2(width / 2, height / 2);
         }
 
-        public bool IsCollidable()
-        {
-            return true;
-        }
 
         public virtual void Draw(SpriteBatch spriteBatch)
         {

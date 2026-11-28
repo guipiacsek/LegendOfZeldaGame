@@ -8,9 +8,9 @@ namespace FiveGuysFixed.Weapons___Items
 {
     internal class BombPlaced : Item
     {
-        private const float COUNTDOWN = 3f;
-        private const float BLINK_INTERVAL = .5f;
-        private const float ANIM_SPEED = .08f;
+        private const float COUNTDOWN = 1.5f;
+        private const float BLINK_INTERVAL = .25f;
+        private const float ANIM_SPEED = .04f;
         private const int RADIUS = 150;
         private const int DMG = 2;
         private const float SCALE_IDLE = 5f;

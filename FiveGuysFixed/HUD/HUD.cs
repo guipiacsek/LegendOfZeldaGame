@@ -35,8 +35,11 @@ namespace FiveGuysFixed.HUD
 
         public void Draw(SpriteBatch spritebatch)
         {
-            this.blackPixel = new Texture2D(spritebatch.GraphicsDevice, 1, 1);
-            this.blackPixel.SetData(new[] { Color.Black });
+            if (blackPixel == null)
+            {
+                blackPixel = new Texture2D(spritebatch.GraphicsDevice, 1, 1);
+                blackPixel.SetData(new[] { Color.Black });
+            }
             spritebatch.Draw(blackPixel, new Rectangle(0, GameState.WindowHeight, 1280, 280), Color.Black);
             spritebatch.Draw(GameState.contentLoader.HudTexture, new Rectangle(0, GameState.WindowHeight, 1280, 280), new Rectangle(258, 11, 256, 55), Color.White);
 
