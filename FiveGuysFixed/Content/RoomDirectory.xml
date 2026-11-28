@@ -69,7 +69,7 @@
 
 	<Room id="2">
 		<Neighbor direction="left" id="1"/>
-		<Neighbor direction="down" id="3"/>as
+		<Neighbor direction="down" id="3"/>
 		<Objects>
 			<Block type="LeftDoorOpen" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>
@@ -145,8 +145,8 @@
 	</Room>
 
 	<Room id="3">
-		<Neighbor direction="up" id="2"/>as
-		<Neighbor direction="down" id="8"/>as
+		<Neighbor direction="up" id="2"/>
+		<Neighbor direction="down" id="8"/>
 		<Objects>
 			<Block type="LeftDoorClose" x="80" y="440"/>
 			<Block type="TopDoorOpen" x="640" y="80"/>
@@ -224,8 +224,8 @@
 	</Room>
 
 	<Room id="4">
-		<Neighbor direction="right" id="5"/>as
-		<Neighbor direction="down" id="10"/>as
+		<Neighbor direction="right" id="5"/>
+		<Neighbor direction="down" id="10"/>
 		<Objects>
 			<Block type="LeftDoorClose" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>
@@ -301,7 +301,7 @@
 	</Room>
 
 	<Room id="5">
-		<Neighbor direction="left" id="4"/>as
+		<Neighbor direction="left" id="4"/>
 		<Objects>
 			<Block type="LeftDoorOpen" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>
@@ -376,7 +376,7 @@
 	</Room>
 
 	<Room id="6">
-		<Neighbor direction="right" id="7"/>as
+		<Neighbor direction="right" id="7"/>
 		<Objects>
 			<Block type="LeftDoorClose" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>

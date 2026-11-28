@@ -16,8 +16,8 @@ namespace FiveGuysFixed.Projectiles
         private int currentTime;
         private Dir dir;
 
-        private const int flightTime = 70; // move for 70 frames
-        private const int stillTime = 20; // wait 20 frames, then vanish
+        private const int flightTime = 35; // move for 35 frames
+        private const int stillTime = 10; // wait 10 frames, then vanish
 
         public LinkSwordProjectile(Texture2D texture, float startX, float startY, Dir dir)
         {
@@ -32,19 +32,19 @@ namespace FiveGuysFixed.Projectiles
                 {
                     case Dir.UP:
                         sprite = new Sprite(texture, 1, 154, 8, 16, 1); // Adjust sprite location for UP
-                        velocity = new Vector2(0, -5); // Move up
+                        velocity = new Vector2(0, -10); // Move up
                         break;
                     case Dir.DOWN:
                         sprite = new Sprite(texture, 1, 154, 8, 16, 1); // but flip it vertically somehow
-                        velocity = new Vector2(0, 5); // Move down
+                        velocity = new Vector2(0, 10); // Move down
                         break;
                     case Dir.LEFT:
                         sprite = new Sprite(texture, 10, 154, 16, 16, 1); // but flip it horizontally somehow
-                        velocity = new Vector2(-5, 0); // Move left
+                        velocity = new Vector2(-10, 0); // Move left
                         break;
                     case Dir.RIGHT:
                         sprite = new Sprite(texture, 10, 154, 16, 16, 1); // Adjust sprite location for RIGHT
-                        velocity = new Vector2(5, 0); // Move right
+                        velocity = new Vector2(10, 0); // Move right
                         break;
                 }
             }
@@ -54,19 +54,19 @@ namespace FiveGuysFixed.Projectiles
                 {
                     case Dir.UP:
                         sprite = new Sprite(texture, 36, 154, 8, 16, 1); // Adjust sprite location for UP
-                        velocity = new Vector2(0, -5); // Move up
+                        velocity = new Vector2(0, -10); // Move up
                         break;
                     case Dir.DOWN:
                         sprite = new Sprite(texture, 36, 154, 8, 16, 1); // but flip it vertically 
-                        velocity = new Vector2(0, 5); // Move down
+                        velocity = new Vector2(0, 10); // Move down
                         break;
                     case Dir.LEFT:
                         sprite = new Sprite(texture, 45, 154, 16, 16, 1); // but flip it horizontally 
-                        velocity = new Vector2(-5, 0); // Move left
+                        velocity = new Vector2(-10, 0); // Move left
                         break;
                     case Dir.RIGHT:
                         sprite = new Sprite(texture, 45, 154, 16, 16, 1); // Adjust sprite location for RIGHT
-                        velocity = new Vector2(5, 0); // Move right
+                        velocity = new Vector2(10, 0); // Move right
                         break;
                 }
 

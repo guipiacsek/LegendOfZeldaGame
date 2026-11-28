@@ -8,6 +8,7 @@ using FiveGuysFixed.HUD;
 using FiveGuysFixed.Weapons___Items;
 using Microsoft.Xna.Framework.Content;
 using FiveGuysFixed.Common;
+using FiveGuysFixed.LinkPlayer;
 
 namespace FiveGuysFixed.GameStates
 {
@@ -76,31 +77,27 @@ namespace FiveGuysFixed.GameStates
 
         private void BuyItem(ShopItem item)
         {
-            var ps = GameState.PlayerState;
-            if (ps.greenRupees >= item.Price)
-            {
-                ps.greenRupees -= item.Price;
-                if (item.Name == "Bomb") ps.bombCount++;
-                if (item.Name == "Food") ps.foodCount++;
-                statusMessage = "Item bought!";
-            }
-            else
-            {
-                statusMessage = "Insufficient Funds!";
-            }
-
-            if(ps.redRupees >= item.Price)
-            {
-                ps.redRupees -= item.Price;
-                if (item.Name == "Wood Sword") ps.heldWeapon = WeaponType.WOODSWORD;
-                if (item.Name == "White Sword") ps.heldWeapon = WeaponType.WHITESWORD;
-                statusMessage = "Item bought!";
-            }
-            else
-            {
-                statusMessage = "Insufficient Funds!";
-            }
+            statusMessage = TryBuy(GameState.PlayerState, item) ? "Item bought!" : "Insufficient Funds!";
             messageTimer = 2.0;
+        }
+
+        // charges only the wallet the item is priced in; returns false (and charges nothing) if it is short
+        public static bool TryBuy(PlayerState ps, ShopItem item)
+        {
+            bool red = item.Currency == "Red";
+            if ((red ? ps.redRupees : ps.greenRupees) < item.Price) return false;
+
+            if (red) ps.redRupees -= item.Price;
+            else ps.greenRupees -= item.Price;
+
+            switch (item.Name)
+            {
+                case "Bomb": ps.bombCount++; break;
+                case "Food": ps.foodCount++; break;
+                case "Wood Sword": ps.heldWeapon = WeaponType.WOODSWORD; break;
+                case "White Sword": ps.heldWeapon = WeaponType.WHITESWORD; break;
+            }
+            return true;
         }
 
 
@@ -118,22 +115,18 @@ namespace FiveGuysFixed.GameStates
                 spriteBatch.DrawString(font, $"{item.Name} - {item.Price} {item.Currency} Rupees", pos, i == selectedIndex ? Color.Yellow : Color.White);
                 if (item.Name == "Bomb")
                 {
-                    Bomb bombIcon = new Bomb(GameState.contentLoader.bombTexture, 0, 0);
                     spriteBatch.Draw(GameState.contentLoader.bombTexture, new Rectangle(43, 80 + i * 60, 30, 60), new Rectangle(129, 185, 8, 16), Color.White);
                 }
                 else if (item.Name == "Food")
                 {
-                    Food foodIcon = new Food(GameState.contentLoader.foodTexture, 0, 0);
                     spriteBatch.Draw(GameState.contentLoader.foodTexture, new Rectangle(43, 83 + i * 60, 30, 60), new Rectangle(299, 185, 8, 16), Color.White);
                 }
                 else if (item.Name == "Wood Sword")
                 {
-                    WoodSword woodSwordIcon = new WoodSword(GameState.contentLoader.weaponTexture, 0, 0);
                     spriteBatch.Draw(GameState.contentLoader.bombTexture, new Rectangle(44, 87 + i * 60, 30, 60), new Rectangle(1, 154, 8, 16), Color.White);
                 }
                 else if (item.Name == "White Sword")
                 {
-                    WhiteSword whiteSwordIcon = new WhiteSword(GameState.contentLoader.weaponTexture, 0, 0);
                     spriteBatch.Draw(GameState.contentLoader.bombTexture, new Rectangle(44, 91 + i * 60, 30, 60), new Rectangle(36, 154, 8, 16), Color.White);
                 }
             }

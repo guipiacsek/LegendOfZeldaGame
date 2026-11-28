@@ -39,7 +39,6 @@ namespace FiveGuysFixed.GameStates
         public static TransitionManager transitionManager;
         public static bool darkMode = false; // Default: Light mode
 
-        public static bool ShouldSwitchRoom = false; // Default: No switch
         public static List<IItem> itemsToRemove = new List<IItem>();
         public static HashSet<IItem> collectedItems = new HashSet<IItem>();
         public static HUD.HUD HUD = new HUD.HUD(); // Global HUD

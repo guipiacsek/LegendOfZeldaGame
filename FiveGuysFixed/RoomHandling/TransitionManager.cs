@@ -29,17 +29,7 @@ namespace FiveGuysFixed.RoomHandling
             GameState.previousRoomContents.Enemies.AddRange(GameState.roomManager.getCurrentRoom().Enemies);
             GameState.previousRoomContents.Items.AddRange(GameState.roomManager.getCurrentRoom().Items);
 
-            // use the difficulty-aware switching method
-            if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
-            {
-                // for Hell mode, use SwitchRoomWithDifficulty
-                GameState.roomManager.SwitchRoomWithDifficulty(destinationRoomId);
-            }
-            else
-            {
-                //fFor other modes, use normal SwitchRoom
-                GameState.roomManager.SwitchRoom(destinationRoomId);
-            }
+            GameState.roomManager.SwitchRoom(destinationRoomId);
         }
 
         public void Update(GameTime gameTime)

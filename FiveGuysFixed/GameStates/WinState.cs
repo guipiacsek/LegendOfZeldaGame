@@ -57,7 +57,7 @@ namespace FiveGuysFixed.GameStates
 
             if (IsKeyPressed(ks, Keys.R))
             {
-                GameState.currentRoomID = 1;
+                GameState.Player.Reset();
                 GameStateManager.SetState(new GamePlayState(GameState.Game));
             }
 

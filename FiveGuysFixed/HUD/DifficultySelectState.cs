@@ -26,6 +26,7 @@ namespace FiveGuysFixed.GameStates
         private Color selectedColor = Color.Yellow;
         private Color hellModeColor = Color.Red;
         private Texture2D backgroundTexture;
+        private Texture2D pixel;
 
         public DifficultySelectState(Game1 game)
         {
@@ -37,6 +38,8 @@ namespace FiveGuysFixed.GameStates
         {
             font = GameState.contentLoader.DefaultFont;
             backgroundTexture = content.Load<Texture2D>("LOZTitle");
+            pixel = new Texture2D(game.GraphicsDevice, 1, 1);
+            pixel.SetData(new[] { Color.White });
         }
 
         public void Update(GameTime gameTime)
@@ -84,8 +87,6 @@ namespace FiveGuysFixed.GameStates
             // draw background with darker tint
             spriteBatch.Draw(backgroundTexture, new Rectangle(0, 0, GameState.WindowWidth, GameState.WindowHeight), new Color(100, 100, 100));
 
-            Texture2D pixel = new Texture2D(spriteBatch.GraphicsDevice, 1, 1);
-            pixel.SetData(new[] { Color.White });
             spriteBatch.Draw(pixel, new Rectangle(0, 0, GameState.WindowWidth, GameState.WindowHeight), new Color(0, 0, 0, 150));
 
             // title

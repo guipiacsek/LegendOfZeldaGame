@@ -14,4 +14,5 @@ L to activate darkmode\
 Enter to Pause / Menu Use the doors to go to another room\
 . to A attack\
 , to B attack\
+Gamepad: D-pad / left stick to move, A sword, X boomerang, B use item, Start pause, Back quit
 

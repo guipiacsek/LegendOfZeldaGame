@@ -125,12 +125,7 @@ namespace FiveGuysFixed.RoomHandling
                 switch (type)
                 {
                     case "Aquamentus":
-                        Enemies.Add(new Aquamentus(
-                            position,
-                            new EnemySprite(GameState.contentLoader.BossTexture, 0, 0, 32, 32, 2),
-                            new EnemySprite(GameState.contentLoader.BossTexture, 32, 0, 32, 32, 2),
-                            Projectiles
-                        ));
+                        Enemies.Add(NewAquamentus(position, Projectiles));
                         break;
 
                     case "Gel":
@@ -165,6 +160,16 @@ namespace FiveGuysFixed.RoomHandling
                         break;
                 }
             }
+        }
+
+        // the one place an Aquamentus is built, so XML bosses and Hell-mode bosses look the same
+        public static Aquamentus NewAquamentus(Vector2 position, List<IProjectile> projectiles)
+        {
+            return new Aquamentus(
+                position,
+                new EnemySprite(GameState.contentLoader.BossTexture, 0, 0, 32, 32, 2),
+                new EnemySprite(GameState.contentLoader.BossTexture, 32, 0, 32, 32, 2),
+                projectiles);
         }
 
         public void Clear()

@@ -165,11 +165,11 @@ namespace FiveGuysFixed.Enemies
                 direction = new Vector2(1, 0);
             }
 
-            float projectileSpeed = 3.0f;
+            float projectileSpeed = 6.0f;
             if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hard)
-                projectileSpeed = 4.0f;
+                projectileSpeed = 8.0f;
             else if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
-                projectileSpeed = 5.0f;
+                projectileSpeed = 10.0f;
 
             direction *= projectileSpeed;
 
