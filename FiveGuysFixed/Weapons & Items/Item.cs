@@ -71,13 +71,21 @@ namespace FiveGuysFixed.Weapons___Items
             // Implement item usage logic here
         }
 
+        // puts the item so it is drawn centered on this point (used for enemy drops, which land anywhere, not on the tile grid)
+        public void PlaceAt(Vector2 center)
+        {
+            x = (center.X - globalOffset.X + scaleOffset.X) / 80;
+            y = (center.Y - globalOffset.Y + scaleOffset.Y) / 80;
+        }
+
+        // centered on where the item is drawn
         public Rectangle BoundingBox
         {
             get
             {
                 Vector2 pos = new Vector2((float)x * 80, (float)y * 80) + globalOffset - scaleOffset;
-
-                return new Rectangle((int)pos.X, (int)pos.Y, (int)(width * scale), (int)(height * scale));
+                int w = (int)(width * scale), h = (int)(height * scale);
+                return new Rectangle((int)pos.X - w / 2, (int)pos.Y - h / 2, w, h);
             }
         }
     }

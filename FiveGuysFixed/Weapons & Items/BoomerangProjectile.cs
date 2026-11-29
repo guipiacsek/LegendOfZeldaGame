@@ -124,11 +124,9 @@ namespace FiveGuysFixed.Projectiles
         {
             get
             {
-                return new Rectangle((int)position.X, (int)position.Y, sprite.Width, sprite.Height);
-            }
-            set
-            {
-                position = new Vector2(value.X, value.Y);
+                // centered on the drawn boomerang (80 px), a bit smaller so grazes don't count
+                const int size = 48;
+                return new Rectangle((int)position.X - size / 2, (int)position.Y - size / 2, size, size);
             }
         }
         public Goriya Owner => owner;

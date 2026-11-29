@@ -60,12 +60,9 @@ namespace FiveGuysFixed.Projectiles
         {
             get
             {
-                return new Rectangle((int)position.X, (int)position.Y, fireballSprite.Width, fireballSprite.Height);
-            }
-            set
-            {
-                position.X = value.X;
-                position.Y = value.Y;
+                // centered on the drawn fireball (80 px), a bit smaller so grazes don't count
+                const int size = 48;
+                return new Rectangle((int)position.X - size / 2, (int)position.Y - size / 2, size, size);
             }
         }
     }

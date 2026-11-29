@@ -4,13 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 DIST="$ROOT/dist"
 NAME="Legend of Zelda"
-# shortcut: MonoGame 3.8.2 content builder is x86_64-only, so build under Rosetta; drop once on MonoGame 3.8.4+
-export DOTNET_ROOT="$HOME/.dotnet-x64" PATH="$HOME/.dotnet-x64:$PATH"
+export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
 
 rm -rf "$DIST" && mkdir -p "$DIST"
 cd "$ROOT/FiveGuysFixed"
 for r in osx-arm64 win-x64; do
-  arch -x86_64 dotnet publish -c Release -r "$r" --self-contained -p:DebugType=None -o "$DIST/$r"
+  # ReadyToRun precompiles the code, so the first frames and menus don't stutter while .NET compiles them
+  dotnet publish -c Release -r "$r" --self-contained -p:DebugType=None -p:PublishReadyToRun=true -o "$DIST/$r"
 done
 
 # Mac: wrap in a .app bundle

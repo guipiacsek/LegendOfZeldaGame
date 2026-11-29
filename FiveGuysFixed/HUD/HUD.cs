@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq;
+using FiveGuysFixed.Enemies;
 using FiveGuysFixed.GameStates;
 using FiveGuysFixed.GUI;
 using Microsoft.Xna.Framework;
@@ -13,11 +10,14 @@ namespace FiveGuysFixed.HUD
 {
     public class HUD
     {
+        private static readonly Rectangle BowIcon = new Rectangle(633, 137, 8, 16); // in HUDClean.png
+
         private Hearts hearts;
         private RupeeCount rupees;
         private MiniMap miniMap;
         private HeldItems heldItems;
-        Texture2D blackPixel;
+        private Bomb bombIcon;
+        private Food foodIcon;
 
         public HUD()
         {
@@ -35,41 +35,30 @@ namespace FiveGuysFixed.HUD
 
         public void Draw(SpriteBatch spritebatch)
         {
-            if (blackPixel == null)
-            {
-                blackPixel = new Texture2D(spritebatch.GraphicsDevice, 1, 1);
-                blackPixel.SetData(new[] { Color.Black });
-            }
-            spritebatch.Draw(blackPixel, new Rectangle(0, GameState.WindowHeight, 1280, 280), Color.Black);
-            spritebatch.Draw(GameState.contentLoader.HudTexture, new Rectangle(0, GameState.WindowHeight, 1280, 280), new Rectangle(258, 11, 256, 55), Color.White);
+            var loader = GameState.contentLoader;
+            spritebatch.Draw(loader.Pixel, new Rectangle(0, GameState.WindowHeight, 1280, 280), Color.Black);
+            spritebatch.Draw(loader.HudTexture, new Rectangle(0, GameState.WindowHeight, 1280, 280), new Rectangle(258, 11, 256, 55), Color.White);
 
             hearts.Draw(spritebatch);
             rupees.Draw(spritebatch);
             heldItems.Draw(spritebatch);
 
             Vector2 slotPos = new Vector2(560, GameState.WindowHeight + 95);
-            Rectangle slotRect = new Rectangle((int)slotPos.X, (int)slotPos.Y, 100, 120);
 
             if (GameState.EquippedB != null)
             {
                 string name = GameState.EquippedB.Name;
                 int count = GameState.EquippedB.GetCount();
                 Vector2 textPos = new Vector2(slotPos.X + 85, slotPos.Y + 83);
-                Vector2 offset = new Vector2(-37, -65);
-                Vector2 drawPos = slotPos + offset;
+                Vector2 drawPos = slotPos + new Vector2(-37, -65);
 
-                if (name == "Bomb")
-                {
-                    Bomb b = new Bomb(GameState.contentLoader.bombTexture, 0, 0);
-                    b.Draw(spritebatch, drawPos);
-                }
-                else if (name == "Food")
-                {
-                    Food f = new Food(GameState.contentLoader.foodTexture, 0, 0);
-                    f.Draw(spritebatch, drawPos);
-                }
+                // made once: these used to be new objects every frame
+                bombIcon ??= new Bomb(loader.bombTexture, 0, 0);
+                foodIcon ??= new Food(loader.foodTexture, 0, 0);
+                if (name == "Bomb") bombIcon.Draw(spritebatch, drawPos);
+                else if (name == "Food") foodIcon.Draw(spritebatch, drawPos);
 
-                spritebatch.DrawString(GameState.contentLoader.DefaultFont, $"x{count}", textPos, Color.White);
+                spritebatch.DrawString(loader.DefaultFont, $"x{count}", textPos, Color.White);
             }
 
             if (miniMap == null)
@@ -80,17 +69,34 @@ namespace FiveGuysFixed.HUD
                     220, // width
                     220  // height
                 );
-
-
-                miniMap.LoadContent(GameState.contentLoader.miniMapTexture);
+                miniMap.LoadContent(loader.miniMapTexture);
             }
 
             Vector2 boomerangPos = slotPos + new Vector2(200, 44);
             Rectangle boomerangFrame = new Rectangle(80, 48, 6, 8);
-            spritebatch.Draw(GameState.contentLoader.weaponTexture, boomerangPos, boomerangFrame, Color.White, 0f, Vector2.Zero, 6f, SpriteEffects.None, 0f);
+            spritebatch.Draw(loader.weaponTexture, boomerangPos, boomerangFrame, Color.White, 0f, Vector2.Zero, 6f, SpriteEffects.None, 0f);
 
+            if (GameState.PlayerState.hasBow)
+                spritebatch.Draw(loader.HudTexture, slotPos + new Vector2(250, 30), BowIcon, Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0f);
 
             miniMap.Draw(spritebatch);
+        }
+
+        // health bar across the top of the room while any Aquamentus is alive
+        public void DrawBossBar(SpriteBatch spriteBatch)
+        {
+            if (GameState.IsTransitioning) return;
+            var bosses = GameState.roomManager.getCurrentRoom().Enemies.OfType<Aquamentus>().ToList();
+            if (bosses.Count == 0) return;
+
+            float fill = bosses.Sum(b => b.health) / (float)(bosses.Count * Aquamentus.MaxHealth);
+            var bar = new Rectangle(440, 40, 400, 20);
+            var pixel = GameState.contentLoader.Pixel;
+
+            spriteBatch.DrawString(GameState.contentLoader.DefaultFont, bosses.Count > 1 ? $"AQUAMENTUS x{bosses.Count}" : "AQUAMENTUS", new Vector2(bar.X, bar.Y - 32), Color.White);
+            spriteBatch.Draw(pixel, new Rectangle(bar.X - 3, bar.Y - 3, bar.Width + 6, bar.Height + 6), Color.White);
+            spriteBatch.Draw(pixel, bar, Color.DarkRed);
+            spriteBatch.Draw(pixel, new Rectangle(bar.X, bar.Y, (int)(bar.Width * fill), bar.Height), Color.Red);
         }
     }
 }

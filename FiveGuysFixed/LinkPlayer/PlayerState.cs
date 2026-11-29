@@ -9,6 +9,7 @@ namespace FiveGuysFixed.LinkPlayer
     public class PlayerState
     {
         public Vector2 position;
+        public Vector2 previousPosition; // position one game step ago, for smooth drawing
         public bool isMoving;
         public Dir direction;
         public Vector2 transitionOffset;
@@ -21,6 +22,8 @@ namespace FiveGuysFixed.LinkPlayer
         public int redRupees;
         public int bombCount;
         public int foodCount;
+        public int keyCount;
+        public bool hasBow;
 
         public PlayerState(Vector2 position)
         {
@@ -32,6 +35,7 @@ namespace FiveGuysFixed.LinkPlayer
         private void InitializeMovementState(Vector2 startPosition)
         {
             this.position = startPosition;
+            previousPosition = startPosition;
             isMoving = false;
             direction = Dir.DOWN;
             transitionOffset = Vector2.Zero;

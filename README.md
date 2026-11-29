@@ -1,18 +1,24 @@
 # This is Group FiveGuys' 3902 Legend of Zelda Project
 
-**Legend of Zelda**\
-W to move forward\
-A to move left\
-S to move back\
-D to move right\
-R to Reset\
-M to mute\
-Q to Quit\
-B to use item from inventory\
-C to open inventory\
-L to activate darkmode\
-Enter to Pause / Menu Use the doors to go to another room\
-. to A attack\
-, to B attack\
-Gamepad: D-pad / left stick to move, A sword, X boomerang, B use item, Start pause, Back quit
+**Legend of Zelda**
 
+Find the key, beat the Aquamentus guarding the boss rooms, and reach the Triforce.
+Your run is saved every time you enter a room; pick **Continue** on the title screen to resume.
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | W A S D / arrows | D-pad / left stick |
+| Sword (beam at full health) | Space / J / , | A |
+| Boomerang | K / . | X |
+| Bow (costs 1 green rupee per arrow) | L | Y |
+| Use B item (bomb / food) | B | B |
+| Inventory | C | RB / Back |
+| Shop (starting room only) | X | LB |
+| Pause menu (volume, full screen, save & quit) | Enter / Esc | Start |
+| Full screen | F11 / Cmd+F | |
+| Mute music | M | |
+| Restart | R | |
+| Quit | Q | |
+| Dark mode | F2 | |
+
+Run from source: `./play.sh`. Build downloads for Mac and Windows: `./package.sh`. Tests: `dotnet test`.

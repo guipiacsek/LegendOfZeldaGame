@@ -2,159 +2,48 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using FiveGuysFixed.GameStates;
-using System.Diagnostics;
-using System.Collections.Generic;
 
 namespace FiveGuysFixed.HUD
 {
+    // green rupees, red rupees and keys, each as "icon x count" (any number of digits; it used to stop at 9)
     public class RupeeCount : IHUDElement
     {
+        private static readonly Rectangle GreenRupee = new Rectangle(35, 2, 14, 26);  // rupeeSprite.png
+        private static readonly Rectangle RedRupee = new Rectangle(35, 58, 14, 26);
+        private static readonly Rectangle KeyIcon = new Rectangle(579, 156, 8, 16);   // HUDClean.png
+        private static readonly Rectangle XMark = new Rectangle(519, 117, 8, 8);
+        private const int X = 430, GreenY = 880 + 115, RedY = 880 + 170, KeyY = 880 + 225;
+        private const float DigitScale = 4f;
 
-		private Rectangle greenRupeeRectangle = new Rectangle(35, 2, 14, 26);
-		private Rectangle redRupeeRectangle = new Rectangle(35, 58, 14, 26);
-
-		private Rectangle xRectangle = new Rectangle(519, 117, 8, 8);
-		private Rectangle zeroRectangle = new Rectangle(519 + (9 * 1), 117, 8, 8);
-		private Rectangle oneRectangle = new Rectangle(519 + (9 * 2), 117, 8, 8);
-		private Rectangle twoRectangle = new Rectangle(519 + (9 * 3), 117, 8, 8);
-		private Rectangle threeRectangle = new Rectangle(519 + (9 * 4), 117, 8, 8);
-		private Rectangle fourRectangle = new Rectangle(519 + (9 * 5), 117, 8, 8);
-		private Rectangle fiveRectangle = new Rectangle(519 + (9 * 6), 117, 8, 8);
-		private Rectangle sixRectangle = new Rectangle(519 + (9 * 7), 117, 8, 8);
-		private Rectangle sevenRectangle = new Rectangle(519 + (9 * 8), 117, 8, 8);
-		private Rectangle eightRectangle = new Rectangle(519 + (9 * 9), 117, 8, 8);
-		private Rectangle nineRectangle = new Rectangle(519 + (9 * 10), 117, 8, 8);
-		
-		private static int rupeePositionX = 430;
-		private static int greenRupeePositionY = 880 + 115;
-		private static int redRupeePositionY = 880 + 170;
-
-        Vector2 greenRupeePos = new Vector2(rupeePositionX, greenRupeePositionY);
-		Vector2 xPosGreen = new Vector2(rupeePositionX + 28, greenRupeePositionY + 3);
-        Vector2 digitOnePosGreen = new Vector2(rupeePositionX + 60, greenRupeePositionY + 3);
-
-		Vector2 redRupeePos = new Vector2(rupeePositionX, redRupeePositionY);
-		Vector2 xPosRed = new Vector2(rupeePositionX + 28, redRupeePositionY + 3);
-		Vector2 digitOnePosRed = new Vector2(rupeePositionX + 60, redRupeePositionY + 3);
-
-		public RupeeCount() {}
+        public RupeeCount() { }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-			switch (GameState.PlayerState.greenRupees)
-			{
-				case 0:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, zeroRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 1:
-                    spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-                    spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-                    spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, oneRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-                    break;
-				case 2:
-                    spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, twoRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 3:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, threeRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 4:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, fourRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 5:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, fiveRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 6:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, sixRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 7:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, sevenRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 8:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, eightRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 9:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, greenRupeePos, greenRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosGreen, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosGreen, nineRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-			}
+            var loader = GameState.contentLoader;
+            var ps = GameState.PlayerState;
+            DrawRow(spriteBatch, loader.rupeeTexture, GreenRupee, 1.5f, GreenY, ps.greenRupees);
+            DrawRow(spriteBatch, loader.rupeeTexture, RedRupee, 1.5f, RedY, ps.redRupees);
+            DrawRow(spriteBatch, loader.HudTexture, KeyIcon, 2.5f, KeyY, ps.keyCount);
+        }
 
-			switch (GameState.PlayerState.redRupees)
-			{
-				case 0:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, zeroRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 1:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, oneRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 2:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, twoRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 3:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, threeRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 4:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, fourRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 5:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, fiveRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 6:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, sixRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 7:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, sevenRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 8:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, eightRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-				case 9:
-					spriteBatch.Draw(GameState.contentLoader.rupeeTexture, redRupeePos, redRupeeRectangle, Color.White, 0, new Vector2(0, 0), 1.5f, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, xPosRed, xRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					spriteBatch.Draw(GameState.contentLoader.HudTexture, digitOnePosRed, nineRectangle, Color.White, 0, new Vector2(0, 0), 4, SpriteEffects.None, 0f);
-					break;
-			}
-
-		}
-
-        public void Update(GameTime gametime)
+        private static void DrawRow(SpriteBatch spriteBatch, Texture2D iconTexture, Rectangle icon, float iconScale, int y, int count)
         {
-			
-		}
+            spriteBatch.Draw(iconTexture, new Vector2(X, y), icon, Color.White, 0, Vector2.Zero, iconScale, SpriteEffects.None, 0f);
+            spriteBatch.Draw(GameState.contentLoader.HudTexture, new Vector2(X + 28, y + 3), XMark, Color.White, 0, Vector2.Zero, DigitScale, SpriteEffects.None, 0f);
+            DrawNumber(spriteBatch, count, new Vector2(X + 60, y + 3));
+        }
 
-	}
+        // draws a number with the HUD's pixel-font digits (they sit right after the "x" in HUDClean.png)
+        public static void DrawNumber(SpriteBatch spriteBatch, int value, Vector2 position)
+        {
+            string digits = Math.Max(0, value).ToString();
+            for (int i = 0; i < digits.Length; i++)
+            {
+                var source = new Rectangle(519 + 9 * (digits[i] - '0' + 1), 117, 8, 8);
+                spriteBatch.Draw(GameState.contentLoader.HudTexture, position + new Vector2(i * 8 * DigitScale, 0), source, Color.White, 0, Vector2.Zero, DigitScale, SpriteEffects.None, 0f);
+            }
+        }
+
+        public void Update(GameTime gametime) { }
+    }
 }

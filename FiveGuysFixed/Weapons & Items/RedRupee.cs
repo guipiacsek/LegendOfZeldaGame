@@ -25,6 +25,7 @@ namespace FiveGuysFixed.Weapons___Items
         public override void Use()
         {
             GameState.PlayerState.redRupees++;
+            GameState.Stats.RupeesCollected++;
         }
     }
 }

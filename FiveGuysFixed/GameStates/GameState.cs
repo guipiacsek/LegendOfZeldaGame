@@ -46,6 +46,25 @@ namespace FiveGuysFixed.GameStates
         public static bool PendingBomb = false;
         public static Vector2 PendingPos;
         public static EquippedItemSlot EquippedB;
+
+        public const int ShopRoomId = 1;                    // the shop only opens in the starting room
+        public static float RenderAlpha = 1f;               // 0..1 between the last two game steps, for smooth drawing
+        public static float Volume = 1f;                    // master volume, set in the pause menu
+        public static HashSet<int> VisitedRooms = new();    // rooms shown on the minimap
+        public static RunStats Stats = new();
+
+        // where to draw something that moved from prev to cur during the last game step; jumps (room change, reset) are not smoothed
+        public static Vector2 Smooth(Vector2 prev, Vector2 cur)
+        {
+            return Vector2.DistanceSquared(prev, cur) > 60 * 60 ? cur : Vector2.Lerp(prev, cur, RenderAlpha);
+        }
+    }
+
+    // shown on the win screen
+    public class RunStats
+    {
+        public double PlayTime;
+        public int Kills, Deaths, RupeesCollected;
     }
 
     public class EquippedItemSlot

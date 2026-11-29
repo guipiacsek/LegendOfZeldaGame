@@ -11,12 +11,12 @@ namespace FiveGuysFixed.Collisions
 {
     public static class CollisionExtensions
     {
+        // centered on Link, like his sprite
         public static Rectangle GetBoundingBox(this IPlayer player, int width, int height)
         {
-            // Example using a player's position from GameState:
             return new Rectangle(
-                (int)GameState.PlayerState.position.X,
-                (int)GameState.PlayerState.position.Y,
+                (int)GameState.PlayerState.position.X - width / 2,
+                (int)GameState.PlayerState.position.Y - height / 2,
                 width,
                 height
             );

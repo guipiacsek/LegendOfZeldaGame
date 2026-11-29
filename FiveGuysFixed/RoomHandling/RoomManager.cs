@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
+using FiveGuysFixed.Blocks;
 using FiveGuysFixed.GameStates;
 using FiveGuysFixed.Enemies;
 using FiveGuysFixed.Common;
@@ -53,6 +55,8 @@ namespace FiveGuysFixed.RoomHandling
             if (!rooms.ContainsKey(newRoomID)) return;
             rooms[GameState.currentRoomID].Projectiles.Clear();
             GameState.currentRoomID = newRoomID;
+            GameState.VisitedRooms.Add(newRoomID);
+            rooms[newRoomID].OnEnter();
 
             if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
                 ApplyHellMode(rooms[newRoomID]);
@@ -63,8 +67,22 @@ namespace FiveGuysFixed.RoomHandling
         {
             for (int i = 0; i < room.Enemies.Count; i++)
             {
-                if (room.Enemies[i] is not Aquamentus)
-                    room.Enemies[i] = RoomContents.NewAquamentus(room.Enemies[i].Position, room.Projectiles);
+                var old = room.Enemies[i];
+                if (old is Aquamentus) continue;
+                var boss = RoomContents.NewAquamentus(old.Position, room.Projectiles);
+                if (room.SpawnIndex.TryGetValue(old, out int index)) room.SpawnIndex[boss] = index;
+                room.Enemies[i] = boss;
+            }
+        }
+
+        // opens a locked door and the matching door on the other side of the wall
+        public void UnlockDoor(int roomId, Dir side)
+        {
+            if (!rooms.TryGetValue(roomId, out var room)) return;
+            foreach (var door in room.Blocks.OfType<Door>().Where(d => d.Side == side)) door.Unlock();
+            if (room.Neighbors.TryGetValue(side, out int otherId) && rooms.TryGetValue(otherId, out var other))
+            {
+                foreach (var door in other.Blocks.OfType<Door>().Where(d => d.Side == Door.Opposite(side))) door.Unlock();
             }
         }
 

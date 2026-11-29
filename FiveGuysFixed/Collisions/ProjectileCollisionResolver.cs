@@ -17,16 +17,15 @@ public class ProjectileCollisionResolver
 
     public void ResolvePlayerHit(IPlayer player, IProjectile proj)
     {
-        if (!proj.isEnemyProjectile()) return;
+        if (!proj.isEnemyProjectile() || player.IsInvincible) return;
 
-        Rectangle playerRect = player.GetBoundingBox(80, 80);
+        Rectangle playerRect = player.GetBoundingBox(64, 64);
         Rectangle projectileRect = proj.BoundingBox;
 
         if (collisionDetector.IsColliding(playerRect, projectileRect))
         {
             player.TakeDamage(1);
             player.SetInvincibility(2.5f);
-            Debug.WriteLine("Projectile Hit Player");
         }
     }
 

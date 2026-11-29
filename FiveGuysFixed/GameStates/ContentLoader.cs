@@ -15,7 +15,6 @@ namespace FiveGuysFixed.GameStates
 
         // enemy textures
         public Texture2D BossTexture;
-        public Texture2D bossTexture; // probably duplicate, can clean up later
         public Texture2D enemyTexture;
 
         // block textures
@@ -42,6 +41,7 @@ namespace FiveGuysFixed.GameStates
         public Texture2D HudTexture;
         public Texture2D miniMapTexture;
         public Texture2D darkModeTexture;
+        public Texture2D Pixel; // 1x1 white, for bars, boxes and overlays (made by Game1)
 
         // game font
         public SpriteFont DefaultFont;

@@ -21,7 +21,7 @@ namespace FiveGuysFixed.LinkPlayer
         public void Draw(SpriteBatch _spriteBatch);
         public void Update(GameTime gt);
         public void LoadContent(ContentManager content);
-        public void Reset();
+        public void Reset(bool keepStats = false);
         public void TakeDamage(int damage);
         public void SetInvincibility(float duration);
         public bool IsInvincible { get; }

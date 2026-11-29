@@ -9,6 +9,6 @@ namespace FiveGuysFixed.Projectiles
         void Draw(SpriteBatch spriteBatch);
         bool IsFinished();
         bool isEnemyProjectile();
-        Rectangle BoundingBox { get; set; }
+        Rectangle BoundingBox { get; }
     }
 }

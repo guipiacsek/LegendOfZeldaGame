@@ -1,12 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
 using FiveGuysFixed.Controls;
 using FiveGuysFixed.GameStates;
 using FiveGuysFixed.LinkPlayer;
 using FiveGuysFixed.Weapons___Items;
 using FiveGuysFixed.RoomHandling;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
 
 namespace FiveGuysFixed
@@ -17,13 +18,17 @@ namespace FiveGuysFixed
         public const float MusicVolume = 0.3f;
         // the game is laid out for this size and scaled to fit whatever window it gets
         public const int VirtualWidth = 1280, VirtualHeight = 1160;
-        private Texture2D whitePixel;
+        // game logic always runs 60 steps a second; drawing runs at the screen's refresh rate and smooths between steps
+        private const double StepSeconds = 1.0 / 60;
 
         private KeyboardController keyboardController;
         private GamepadController gamepadController;
 
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
+        private RenderTarget2D screen; // the game is drawn here at 1280x1160, then scaled to the window
+        private double accumulator, totalSeconds;
+        private Point windowedSize;
         public Vector2 centreScreen;
 
         public Player Player { get; set; }
@@ -33,8 +38,11 @@ namespace FiveGuysFixed
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
+            _graphics.SynchronizeWithVerticalRetrace = true;
+            _graphics.HardwareModeSwitch = false; // borderless full screen, no display mode change
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
+            IsFixedTimeStep = false;
             Window.AllowUserResizing = true;
         }
 
@@ -44,8 +52,9 @@ namespace FiveGuysFixed
             // open at up to 90% of the monitor, keeping the game's shape
             var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
             float fit = Math.Min(1f, 0.9f * Math.Min((float)display.Width / VirtualWidth, (float)display.Height / VirtualHeight));
-            _graphics.PreferredBackBufferWidth = (int)(VirtualWidth * fit);
-            _graphics.PreferredBackBufferHeight = (int)(VirtualHeight * fit);
+            windowedSize = new Point((int)(VirtualWidth * fit), (int)(VirtualHeight * fit));
+            _graphics.PreferredBackBufferWidth = windowedSize.X;
+            _graphics.PreferredBackBufferHeight = windowedSize.Y;
             _graphics.ApplyChanges();
 
             centreScreen = new Vector2(VirtualWidth / 2, VirtualHeight / 2);
@@ -69,16 +78,19 @@ namespace FiveGuysFixed
 
         protected override void LoadContent()
         {
-            GameStateManager.Initialize(Content);
-            GameStateManager.SetState(new TitleScreenState(this));
-
             _spriteBatch = new SpriteBatch(GraphicsDevice);
+            screen = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
 
             GameState.Player.LoadContent(Content);
             GameState.contentLoader.LoadContent(Content);
+            GameState.contentLoader.Pixel = new Texture2D(GraphicsDevice, 1, 1);
+            GameState.contentLoader.Pixel.SetData(new[] { Color.White });
 
             GameState.roomManager.LoadRooms();
             GameState.roomManager.SwitchRoom(GameState.currentRoomID);
+
+            GameStateManager.Initialize(Content);
+            GameStateManager.SetState(new TitleScreenState(this));
 
             LoadBackgroundMusic();
         }
@@ -87,29 +99,80 @@ namespace FiveGuysFixed
         {
             backgroundMusic = Content.Load<Song>("Zelda_Bgm");
             MediaPlayer.IsRepeating = true;
-            MediaPlayer.Volume = MusicVolume;
+            ApplyVolume();
             MediaPlayer.Play(backgroundMusic);
         }
 
-        // called every frame by MonoGame and updates game logic or handles transitions
+        // music follows mute + master volume; sound effects follow master volume
+        public void ApplyVolume()
+        {
+            MediaPlayer.Volume = isMuted ? 0f : MusicVolume * GameState.Volume;
+            SoundEffect.MasterVolume = GameState.Volume;
+        }
+
+        public void ToggleFullScreen()
+        {
+            if (_graphics.IsFullScreen)
+            {
+                _graphics.IsFullScreen = false;
+                _graphics.PreferredBackBufferWidth = windowedSize.X;
+                _graphics.PreferredBackBufferHeight = windowedSize.Y;
+            }
+            else
+            {
+                windowedSize = new Point(Window.ClientBounds.Width, Window.ClientBounds.Height);
+                var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+                _graphics.PreferredBackBufferWidth = display.Width;
+                _graphics.PreferredBackBufferHeight = display.Height;
+                _graphics.IsFullScreen = true;
+            }
+            _graphics.ApplyChanges();
+        }
+
+        // runs as many fixed 60 Hz game steps as real time needs, then lets Draw smooth between the last two
         protected override void Update(GameTime gameTime)
         {
+            accumulator += Math.Min(gameTime.ElapsedGameTime.TotalSeconds, 0.25);
+            int steps = 0;
+            while (accumulator >= StepSeconds && steps < 5)
+            {
+                Step();
+                accumulator -= StepSeconds;
+                steps++;
+            }
+            if (steps == 5) accumulator = 0; // way behind (e.g. window dragged): drop time instead of fast-forwarding
+
+            // menus and pauses draw things where they are; only live gameplay is smoothed
+            GameState.RenderAlpha = GameStateManager.CurrentState is GamePlayState ? (float)(accumulator / StepSeconds) : 1f;
+
+            base.Update(gameTime);
+        }
+
+        private void Step()
+        {
+            totalSeconds += StepSeconds;
+            var stepTime = new GameTime(TimeSpan.FromSeconds(totalSeconds), TimeSpan.FromSeconds(StepSeconds));
+
+            Input.Update();
+            bool cmd = Input.Down(Keys.LeftWindows) || Input.Down(Keys.RightWindows);
+            if (Input.Pressed(Keys.F11) || (cmd && Input.Pressed(Keys.F))) ToggleFullScreen();
+
+            GameState.PlayerState.previousPosition = GameState.PlayerState.position;
+
             if (GameState.IsTransitioning)
             {
-                GameState.transitionManager.Update(gameTime);
-                base.Update(gameTime);
+                GameState.transitionManager.Update(stepTime);
                 return;
             }
 
-            // let current GameState handle updates
-            GameStateManager.Update(gameTime);
-
-            base.Update(gameTime);
+            GameStateManager.Update(stepTime);
         }
 
         // custom game logic per frame, called by the active GamePlayState
         public void GameUpdateLogic(GameTime gameTime)
         {
+            GameState.Stats.PlayTime += gameTime.ElapsedGameTime.TotalSeconds;
+
             if (GameState.PendingBomb)
             {
                 GameState.roomManager.getCurrentRoom().Items.Add(new BombPlaced(GameState.contentLoader.bombTexture, GameState.PendingPos));
@@ -121,17 +184,12 @@ namespace FiveGuysFixed
 
             keyboardController.Update();
             gamepadController.Update();
+            if (GameStateManager.CurrentState is not GamePlayState) return; // a key opened a menu
 
             GameState.Player.Update(gameTime);
 
-            // if there's a transition, handle that first
-            if (GameState.IsTransitioning)
-            {
-                GameState.transitionManager.Update(gameTime);
-                return;
-            }
-
             CheckTransition.CheckRoomExit();
+            if (GameState.IsTransitioning) return;
 
             RoomRenderer.Update(gameTime);
 
@@ -156,23 +214,22 @@ namespace FiveGuysFixed
 
         protected override void Draw(GameTime gameTime)
         {
-            // scale the 1280x1160 game to the window, centered, with black bars on the sides that don't fit
+            // 1) draw the game at its own 1280x1160 size
+            GraphicsDevice.SetRenderTarget(screen);
+            GraphicsDevice.Clear(Color.LightGoldenrodYellow);
+            _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            GameStateManager.Draw(_spriteBatch);
+            _spriteBatch.End();
+
+            // 2) scale that picture to the window, centered, with black bars where the shape doesn't match.
+            // Smooth (linear) scaling keeps every game pixel the same size, unlike stretching pixel art directly.
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
             var vp = GraphicsDevice.Viewport;
             float scale = Math.Min((float)vp.Width / VirtualWidth, (float)vp.Height / VirtualHeight);
-            var fitToWindow = Matrix.CreateScale(scale) *
-                Matrix.CreateTranslation((vp.Width - VirtualWidth * scale) / 2, (vp.Height - VirtualHeight * scale) / 2, 0);
-
-            if (whitePixel == null)
-            {
-                whitePixel = new Texture2D(GraphicsDevice, 1, 1);
-                whitePixel.SetData(new[] { Color.White });
-            }
-
-            GraphicsDevice.Clear(Color.Black);
-
-            _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: fitToWindow);
-            _spriteBatch.Draw(whitePixel, new Rectangle(0, 0, VirtualWidth, VirtualHeight), Color.LightGoldenrodYellow);
-            GameStateManager.Draw(_spriteBatch);
+            int w = (int)(VirtualWidth * scale), h = (int)(VirtualHeight * scale);
+            _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
+            _spriteBatch.Draw(screen, new Rectangle((vp.Width - w) / 2, (vp.Height - h) / 2, w, h), Color.White);
             _spriteBatch.End();
 
             base.Draw(gameTime);
@@ -185,7 +242,13 @@ namespace FiveGuysFixed
 
             GameState.Player.Draw(spriteBatch);
 
+            if (GameState.currentRoomID == GameState.ShopRoomId && !GameState.IsTransitioning)
+            {
+                spriteBatch.DrawString(GameState.contentLoader.DefaultFont, "SHOP  -  press X (or LB) to buy items", new Vector2(390, 200), Color.White);
+            }
+
             GameState.HUD.Draw(spriteBatch);
+            GameState.HUD.DrawBossBar(spriteBatch);
 
             foreach (var projectile in GameState.roomManager.getCurrentRoom().Projectiles)
             {

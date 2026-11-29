@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Content;
 using FiveGuysFixed.Config;
+using FiveGuysFixed.Controls;
 
 namespace FiveGuysFixed.GameStates
 {
@@ -13,7 +14,6 @@ namespace FiveGuysFixed.GameStates
         private Game1 game;
         private SpriteFont font;
         private int selectedIndex = 0;
-        private KeyboardState previousKeyboardState;
         private List<string> difficultyOptions = new List<string>
         {
             "Easy Mode: Simple enemy movement",
@@ -31,33 +31,35 @@ namespace FiveGuysFixed.GameStates
         public DifficultySelectState(Game1 game)
         {
             this.game = game;
-            previousKeyboardState = Keyboard.GetState();
         }
 
         public void LoadContent(ContentManager content)
         {
             font = GameState.contentLoader.DefaultFont;
             backgroundTexture = content.Load<Texture2D>("LOZTitle");
-            pixel = new Texture2D(game.GraphicsDevice, 1, 1);
-            pixel.SetData(new[] { Color.White });
+            pixel = GameState.contentLoader.Pixel;
         }
 
         public void Update(GameTime gameTime)
         {
-            KeyboardState currentKeyboard = Keyboard.GetState();
-
-            // handle menu navigation
-            if (currentKeyboard.IsKeyDown(Keys.Up) && !previousKeyboardState.IsKeyDown(Keys.Up))
+            // handle menu navigation (keyboard or gamepad)
+            if (Input.MenuUp)
             {
                 selectedIndex = (selectedIndex > 0) ? selectedIndex - 1 : difficultyOptions.Count - 1;
             }
-            else if (currentKeyboard.IsKeyDown(Keys.Down) && !previousKeyboardState.IsKeyDown(Keys.Down))
+            else if (Input.MenuDown)
             {
                 selectedIndex = (selectedIndex < difficultyOptions.Count - 1) ? selectedIndex + 1 : 0;
             }
 
+            if (Input.Back)
+            {
+                GameStateManager.SetState(new TitleScreenState(game));
+                return;
+            }
+
             // handle selection
-            if (currentKeyboard.IsKeyDown(Keys.Enter) && !previousKeyboardState.IsKeyDown(Keys.Enter))
+            if (Input.Confirm || Input.Pressed(Buttons.Start))
             {
                 switch (selectedIndex)
                 {
@@ -79,7 +81,6 @@ namespace FiveGuysFixed.GameStates
                 }
             }
 
-            previousKeyboardState = currentKeyboard;
         }
 
         public void Draw(SpriteBatch spriteBatch)

@@ -20,6 +20,15 @@ public class PlayerBlockCollisionResolver
 
         if (collisionDetector.IsColliding(playerRect, blockRect))
         {
+            // walking into a locked door with a key opens it (both sides of the wall)
+            if (block is Door door && door.State == DoorState.Locked && GameState.PlayerState.keyCount > 0)
+            {
+                GameState.PlayerState.keyCount--;
+                GameState.roomManager.UnlockDoor(GameState.currentRoomID, door.Side);
+                ((Player)player).ItemPickupSound?.Play();
+                return;
+            }
+
             Rectangle intersection = Rectangle.Intersect(playerRect, blockRect);
 
             if (intersection.Width < intersection.Height)

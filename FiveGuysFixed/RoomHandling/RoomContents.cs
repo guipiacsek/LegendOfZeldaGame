@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using System.Xml;
 using FiveGuysFixed.Blocks;
 using FiveGuysFixed.Common;
@@ -18,12 +16,24 @@ namespace FiveGuysFixed.RoomHandling
 {
     public class RoomContents
     {
+        private static readonly Random rnd = new Random();
+        private static readonly Regex DoorType = new Regex("^(Top|Bottom|Left|Right)Door(Open|Close|Locked)$");
+
         public List<IBlock> Blocks { get; private set; }
         public List<IEnemy> Enemies { get; private set; }
         public List<IItem> Items { get; set; }
         public List<IProjectile> Projectiles { get; set; }
 
         public Dictionary<Dir, int> Neighbors;
+
+        // each enemy's / item's position in the level file, so a save can list which ones are gone
+        public readonly Dictionary<object, int> SpawnIndex = new(ReferenceEqualityComparer.Instance);
+        public readonly List<int> EnemySpawns = new(), ItemSpawns = new(); // every index loaded from the file
+
+        // boss rooms (shutters="true" in the XML): the doors shut behind Link until every enemy is beaten
+        public bool HasShutters;
+        private bool shuttersArmed; // only after Link has walked clear of the doorway he came in through
+        public bool ShuttersClosed => HasShutters && shuttersArmed && Enemies.Count > 0;
 
         private Dictionary<string, Func<int, int, IItem>> ItemMap = new()
         {
@@ -33,23 +43,17 @@ namespace FiveGuysFixed.RoomHandling
             { "GreenRupee", (x, y) => new GreenRupee(GameState.contentLoader.rupeeTexture, x, y) },
             { "RedPotion",  (x, y) => new RedPotion(GameState.contentLoader.redPotionTexture, x, y) },
             { "RedRupee",   (x, y) => new RedRupee(GameState.contentLoader.rupeeTexture, x, y) },
-            { "Triforce", (x, y) => new Triforce(GameState.contentLoader.triforceTexture, x, y) },
-            { "WoodSword", (x, y) => new WoodSword(GameState.contentLoader.swordTexture, x, y) },
-            { "WhiteSword", (x, y) => new WhiteSword(GameState.contentLoader.swordTexture, x, y) }
+            { "Triforce",   (x, y) => new Triforce(GameState.contentLoader.triforceTexture, x, y) },
+            { "WoodSword",  (x, y) => new WoodSword(GameState.contentLoader.swordTexture, x, y) },
+            { "WhiteSword", (x, y) => new WhiteSword(GameState.contentLoader.swordTexture, x, y) },
+            { "Key",        (x, y) => new Key(GameState.contentLoader.HudTexture, x, y) },
+            { "Heart",      (x, y) => new Heart(GameState.contentLoader.HudTexture, x, y) },
         };
 
         private Dictionary<string, Func<int, int, IBlock>> BlockMap = new()
         {
             { "Wall",             (x, y) => new Wall(GameState.contentLoader.blockTexture, x, y) },
             { "Floor",            (x, y) => new Floor(GameState.contentLoader.blockTexture, x, y) },
-            { "TopDoorOpen",      (x, y) => new TopDoorOpen(GameState.contentLoader.blockTexture, x, y) },
-            { "TopDoorClose",     (x, y) => new TopDoorClose(GameState.contentLoader.blockTexture, x, y) },
-            { "LeftDoorOpen",     (x, y) => new LeftDoorOpen(GameState.contentLoader.blockTexture, x, y) },
-            { "LeftDoorClose",    (x, y) => new LeftDoorClose(GameState.contentLoader.blockTexture, x, y) },
-            { "RightDoorOpen",    (x, y) => new RightDoorOpen(GameState.contentLoader.blockTexture, x, y) },
-            { "RightDoorClose",   (x, y) => new RightDoorClose(GameState.contentLoader.blockTexture, x, y) },
-            { "BottomDoorOpen",   (x, y) => new BottomDoorOpen(GameState.contentLoader.blockTexture, x, y) },
-            { "BottomDoorClose",  (x, y) => new BottomDoorClose(GameState.contentLoader.blockTexture, x, y) },
             { "ClearBlock",       (x, y) => new ClearBlock(GameState.contentLoader.blockTexture, x, y) },
             { "BlueBlock",        (x, y) => new BlueBlock(GameState.contentLoader.blockTexture, x, y) },
             { "GreenBlock",       (x, y) => new GreenBlock(GameState.contentLoader.greenBlockTexture, x, y) },
@@ -57,7 +61,6 @@ namespace FiveGuysFixed.RoomHandling
             { "WhiteBlock",       (x, y) => new WhiteBlock(GameState.contentLoader.whiteBlockTexture, x, y) },
             { "YellowBlock",      (x, y) => new YellowBlock(GameState.contentLoader.yellowBlockTexture, x, y) }
         };
-
 
         public RoomContents()
         {
@@ -67,46 +70,60 @@ namespace FiveGuysFixed.RoomHandling
             Projectiles = new List<IProjectile>();
         }
 
-        public RoomContents(XmlNode roomNode, Dictionary<Dir, int> neighbors)
+        public RoomContents(XmlNode roomNode, Dictionary<Dir, int> neighbors) : this()
         {
             Neighbors = neighbors;
-            Blocks = new List<IBlock>();
-            Enemies = new List<IEnemy>();
-            Items = new List<IItem>();
-            Projectiles = new List<IProjectile>();
+            HasShutters = roomNode.Attributes["shutters"]?.Value == "true";
 
             LoadItems(roomNode.SelectNodes("Objects/Item"));
             LoadBlocks(roomNode.SelectNodes("Objects/Block"));
             LoadEnemies(roomNode.SelectNodes("Objects/Enemy"));
         }
 
+        // called when Link enters; shutters wait until he steps out of the doorway
+        public void OnEnter() => shuttersArmed = false;
+
+        public void UpdateShutters(Rectangle playerBox)
+        {
+            if (HasShutters && !shuttersArmed && !Blocks.OfType<Door>().Any(d => d.Area.Intersects(playerBox)))
+                shuttersArmed = true;
+        }
+
         private void LoadItems(XmlNodeList itemNodes)
         {
-
-
-            foreach (XmlNode itemNode in itemNodes)
+            for (int i = 0; i < itemNodes.Count; i++)
             {
+                XmlNode itemNode = itemNodes[i];
                 string type = itemNode.Attributes["type"].Value;
                 int x = int.Parse(itemNode.Attributes["x"].Value);
                 int y = int.Parse(itemNode.Attributes["y"].Value);
 
                 if (ItemMap.TryGetValue(type, out var createItem))
                 {
-                    Items.Add(createItem(x, y));
+                    var item = createItem(x, y);
+                    Items.Add(item);
+                    SpawnIndex[item] = i;
+                    ItemSpawns.Add(i);
                 }
             }
         }
 
         private void LoadBlocks(XmlNodeList blockNodes)
         {
-
             foreach (XmlNode blockNode in blockNodes)
             {
                 string type = blockNode.Attributes["type"].Value;
                 int x = int.Parse(blockNode.Attributes["x"].Value);
                 int y = int.Parse(blockNode.Attributes["y"].Value);
 
-                if (BlockMap.TryGetValue(type, out var createBlock))
+                var door = DoorType.Match(type);
+                if (door.Success)
+                {
+                    Dir side = door.Groups[1].Value switch { "Top" => Dir.UP, "Bottom" => Dir.DOWN, "Left" => Dir.LEFT, _ => Dir.RIGHT };
+                    DoorState state = door.Groups[2].Value switch { "Open" => DoorState.Open, "Locked" => DoorState.Locked, _ => DoorState.Wall };
+                    Blocks.Add(new Door(GameState.contentLoader.blockTexture, x, y, side, state, this));
+                }
+                else if (BlockMap.TryGetValue(type, out var createBlock))
                 {
                     Blocks.Add(createBlock(x, y));
                 }
@@ -115,49 +132,32 @@ namespace FiveGuysFixed.RoomHandling
 
         private void LoadEnemies(XmlNodeList enemyNodes)
         {
-            foreach (XmlNode enemyNode in enemyNodes)
+            for (int i = 0; i < enemyNodes.Count; i++)
             {
+                XmlNode enemyNode = enemyNodes[i];
                 string type = enemyNode.Attributes["type"].Value;
                 int x = int.Parse(enemyNode.Attributes["x"].Value);
                 int y = int.Parse(enemyNode.Attributes["y"].Value);
                 var position = new Vector2(x, y);
+                var tex = GameState.contentLoader.enemyTexture;
 
-                switch (type)
+                IEnemy enemy = type switch
                 {
-                    case "Aquamentus":
-                        Enemies.Add(NewAquamentus(position, Projectiles));
-                        break;
-
-                    case "Gel":
-                        Enemies.Add(new Gel(position, GameState.contentLoader.enemyTexture));
-                        break;
-
-                    case "Goriya":
-                        Enemies.Add(new Goriya(position,
-                            GameState.contentLoader.enemyTexture,
-                            GameState.contentLoader.weaponTexture,
-                            Projectiles));
-                        break;
-
-                    case "Keese":
-                        Enemies.Add(new Keese(position, GameState.contentLoader.enemyTexture));
-                        break;
-
-                    case "Moblin":
-                        Enemies.Add(new Moblin(position, GameState.contentLoader.enemyTexture));
-                        break;
-
-                    case "Octorok":
-                        Enemies.Add(new Octorok(position, GameState.contentLoader.enemyTexture));
-                        break;
-
-                    case "Stalfos":
-                        Enemies.Add(new Stalfos(position, GameState.contentLoader.enemyTexture));
-                        break;
-
-                    case "Tektike":
-                        Enemies.Add(new Tektike(position, GameState.contentLoader.enemyTexture));
-                        break;
+                    "Aquamentus" => NewAquamentus(position, Projectiles),
+                    "Gel" => new Gel(position, tex),
+                    "Goriya" => new Goriya(position, tex, GameState.contentLoader.weaponTexture, Projectiles),
+                    "Keese" => new Keese(position, tex),
+                    "Moblin" => new Moblin(position, tex),
+                    "Octorok" => new Octorok(position, tex),
+                    "Stalfos" => new Stalfos(position, tex),
+                    "Tektike" => new Tektike(position, tex),
+                    _ => null,
+                };
+                if (enemy != null)
+                {
+                    Enemies.Add(enemy);
+                    SpawnIndex[enemy] = i;
+                    EnemySpawns.Add(i);
                 }
             }
         }
@@ -172,6 +172,20 @@ namespace FiveGuysFixed.RoomHandling
                 projectiles);
         }
 
+        // what a beaten enemy leaves behind: 35% green rupee, 10% red rupee, 15% heart, 40% nothing
+        public static void DropLoot(RoomContents room, Vector2 at)
+        {
+            var loader = GameState.contentLoader;
+            double roll = rnd.NextDouble();
+            Item drop = roll < 0.35 ? new GreenRupee(loader.rupeeTexture, 0, 0)
+                : roll < 0.45 ? new RedRupee(loader.rupeeTexture, 0, 0)
+                : roll < 0.60 ? new Heart(loader.HudTexture, 0, 0)
+                : null;
+            if (drop == null) return;
+            drop.PlaceAt(at);
+            room.Items.Add(drop);
+        }
+
         public void Clear()
         {
             Blocks.Clear();
@@ -180,5 +194,4 @@ namespace FiveGuysFixed.RoomHandling
             Projectiles.Clear();
         }
     }
-
 }

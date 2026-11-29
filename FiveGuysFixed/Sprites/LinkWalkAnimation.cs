@@ -37,6 +37,7 @@ namespace FiveGuysFixed.Animation
             {
                 position = OverridePosition.Value;
             }
+            position = new Vector2(MathF.Round(position.X), MathF.Round(position.Y)); // whole pixels: no wobble
 
             if (facLeft)
             {

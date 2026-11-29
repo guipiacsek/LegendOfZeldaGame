@@ -53,7 +53,8 @@ namespace FiveGuysFixed.Blocks
             {
                 Vector2 pos = new Vector2((float)x * width, (float)y * height) + globalOffset - scaleOffset;
 
-                return new Rectangle((int)pos.X, (int)pos.Y, 80, 80);
+                // centered on where the block is drawn (the sprite is drawn centered on pos)
+                return new Rectangle((int)pos.X - 40, (int)pos.Y - 40, 80, 80);
             }
         }
     }

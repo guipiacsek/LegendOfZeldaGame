@@ -17,10 +17,12 @@ namespace FiveGuysFixed.Enemies
         private double xAdjust, yAdjust;
         private List<IProjectile> projectiles;
 
+        public const int MaxHealth = 10;
+
         public Aquamentus(Vector2 position, ISprite sprite, ISprite attackSprite, List<IProjectile> projectiles)
             : base(position, sprite, 5f)
         {
-            this.health = 10;
+            this.health = MaxHealth;
             this.aquamentusAttackSprite = attackSprite;
             this.projectiles = projectiles;
             this.currentTime = 0;
@@ -40,8 +42,6 @@ namespace FiveGuysFixed.Enemies
             }
 
             currentTime++;
-            x = (int)Position.X;
-            y = (int)Position.Y;
             sprite.Update(gameTime);
         }
 
@@ -118,11 +118,6 @@ namespace FiveGuysFixed.Enemies
             get
             {
                 return new Rectangle((int)(Position.X - 32*2.5), (int)(Position.Y - 32*2.5), (int)(32*scale), (int)(32*scale));
-            }
-            set
-            {
-                x = value.X;
-                y = value.Y;
             }
         }
 

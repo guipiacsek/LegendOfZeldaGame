@@ -16,6 +16,10 @@ namespace FiveGuysFixed.GameStates
         {
             this.game = game;
 
+            // coming back from a menu: Link stands still until a direction is pressed again
+            Common.MovementCommandManager.Clear();
+            GameState.PlayerState.isMoving = false;
+
             // covers starting a Hell game in room 1; safe to repeat because existing bosses are kept
             if (DifficultyManager.Instance.CurrentDifficulty == GameDifficulty.Hell)
             {

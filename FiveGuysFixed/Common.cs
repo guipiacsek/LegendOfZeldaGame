@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -36,6 +36,10 @@ namespace FiveGuysFixed.Common
     {
         // Using a Stack for key ordering.
         private static readonly Stack<Dir> ActiveDirections = new Stack<Dir>();
+
+        // forget held directions (keys released while a menu was open never reached gameplay)
+        public static void Clear() => ActiveDirections.Clear();
+        public static bool Has(Dir dir) => ActiveDirections.Contains(dir);
 
         public static void AddDirection(Dir dir)
         {

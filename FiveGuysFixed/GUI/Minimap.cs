@@ -29,17 +29,15 @@ namespace FiveGuysFixed.GUI
 
         private Dictionary<int, Vector2> roomWorldPositions;
 
-        private bool isFirstDraw = true;
-        private bool suppressRoomInit;
+        private const int TriforceRoom = 5;  // marked with a gold dot once visited
         private readonly float scale;
 
-        public MiniMap(GraphicsDevice graphicsDevice, Vector2 mapPosition, int mapWidth, int mapHeight, bool suppressRoomInit = false)
+        public MiniMap(GraphicsDevice graphicsDevice, Vector2 mapPosition, int mapWidth, int mapHeight)
         {
             this.graphicsDevice = graphicsDevice;
             this.mapPosition = mapPosition;
             this.mapWidth = mapWidth;
             this.mapHeight = mapHeight;
-            this.suppressRoomInit = suppressRoomInit;
 
             scale = mapWidth / 220f;
             // calculate room size on minimap (6 rooms across)
@@ -122,13 +120,6 @@ namespace FiveGuysFixed.GUI
         }
         public void Draw(SpriteBatch spriteBatch, Vector2 playerPosition, int roomID)
         {
-            if (isFirstDraw && !suppressRoomInit)
-            {
-                GameState.currentRoomID = 1;
-                isFirstDraw = false;
-                //Debug.WriteLine("First draw detected, setting room to 1");
-            }
-
             if (mapTexture != null)
             {
                 spriteBatch.Draw(mapTexture, new Rectangle(
@@ -139,7 +130,16 @@ namespace FiveGuysFixed.GUI
                     Color.White);
             }
 
-            //Debug.WriteLine($"Current Room ID: {roomID}");
+            // fog: rooms Link hasn't been to are covered with the map's white background
+            var pixel = GameState.contentLoader.Pixel;
+            foreach (var (id, cell) in roomWorldPositions)
+            {
+                var cellRect = new Rectangle((int)(mapPosition.X + cell.X), (int)(mapPosition.Y + cell.Y), (int)Math.Ceiling(ROOM_WID), (int)Math.Ceiling(ROOM_HEI));
+                if (!GameState.VisitedRooms.Contains(id))
+                    spriteBatch.Draw(pixel, cellRect, Color.White);
+                else if (id == TriforceRoom)
+                    spriteBatch.Draw(pixel, new Rectangle(cellRect.Center.X - DOT_SIZE / 2, cellRect.Center.Y - DOT_SIZE / 2, DOT_SIZE, DOT_SIZE), Color.Gold);
+            }
 
             if (roomPositions.TryGetValue(roomID, out Vector2 roomMinimapPosition))
             {

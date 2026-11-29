@@ -81,6 +81,7 @@ namespace FiveGuysFixed.Animation
 
         public void Draw(SpriteBatch _spriteBatch, Vector2 position, Vector2? origin)
         {
+            position = new Vector2(MathF.Round(position.X), MathF.Round(position.Y)); // whole pixels: no wobble between pixels
             if (!origin.HasValue)
             {
                 origin = new Vector2(width / 2, height / 2);
@@ -118,6 +119,7 @@ namespace FiveGuysFixed.Animation
 
         public void Draw(SpriteBatch _spriteBatch, Vector2 position, Vector2? origin, float scale)
         {
+            position = new Vector2(MathF.Round(position.X), MathF.Round(position.Y)); // whole pixels: no wobble between pixels
             if (!origin.HasValue)
             {
                 origin = new Vector2(width / 2, height / 2);
@@ -155,6 +157,7 @@ namespace FiveGuysFixed.Animation
 
         public void Draw(SpriteBatch _spriteBatch, Vector2 position, Vector2? origin, float scale, SpriteEffects se)
         {
+            position = new Vector2(MathF.Round(position.X), MathF.Round(position.Y)); // whole pixels: no wobble between pixels
             if (!origin.HasValue)
             {
                 origin = new Vector2(width / 2, height / 2);

@@ -1,76 +1,53 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using FiveGuysFixed.Projectiles;
 using FiveGuysFixed.Animation;
 using FiveGuysFixed.GameStates;
 using FiveGuysFixed.Common;
 
 namespace FiveGuysFixed.Projectiles
 {
+    // Something Link sends flying in a straight line: a sword beam, a short sword swing, or an arrow.
     public class LinkSwordProjectile : IProjectile
     {
-        private Sprite sprite;
+        private const float Speed = 10f, Scale = 5f;
+
+        private readonly Sprite sprite;
+        private readonly Dir dir;
+        private readonly int flightFrames, stillFrames;
         private Vector2 position;
         private Vector2 velocity;
         private bool isFinished;
         private int currentTime;
-        private Dir dir;
 
-        private const int flightTime = 35; // move for 35 frames
-        private const int stillTime = 10; // wait 10 frames, then vanish
-
-        public LinkSwordProjectile(Texture2D texture, float startX, float startY, Dir dir)
+        // upX / sideX: where the up-pointing and right-pointing pictures are in the sheet (same row)
+        private LinkSwordProjectile(Texture2D texture, Vector2 start, Dir dir, int upX, int sideX, int sourceY, int flightFrames, int stillFrames)
         {
-            this.position = new Vector2(startX, startY);
-            this.isFinished = false;
-            this.currentTime = 0;
+            position = start;
             this.dir = dir;
-
-            if (GameState.PlayerState.heldWeapon == WeaponType.WOODSWORD)
+            this.flightFrames = flightFrames;
+            this.stillFrames = stillFrames;
+            bool vertical = dir == Dir.UP || dir == Dir.DOWN;
+            sprite = vertical ? new Sprite(texture, upX, sourceY, 8, 16, 1) : new Sprite(texture, sideX, sourceY, 16, 16, 1);
+            velocity = dir switch
             {
-                switch (dir)
-                {
-                    case Dir.UP:
-                        sprite = new Sprite(texture, 1, 154, 8, 16, 1); // Adjust sprite location for UP
-                        velocity = new Vector2(0, -10); // Move up
-                        break;
-                    case Dir.DOWN:
-                        sprite = new Sprite(texture, 1, 154, 8, 16, 1); // but flip it vertically somehow
-                        velocity = new Vector2(0, 10); // Move down
-                        break;
-                    case Dir.LEFT:
-                        sprite = new Sprite(texture, 10, 154, 16, 16, 1); // but flip it horizontally somehow
-                        velocity = new Vector2(-10, 0); // Move left
-                        break;
-                    case Dir.RIGHT:
-                        sprite = new Sprite(texture, 10, 154, 16, 16, 1); // Adjust sprite location for RIGHT
-                        velocity = new Vector2(10, 0); // Move right
-                        break;
-                }
-            }
-            else if (GameState.PlayerState.heldWeapon == WeaponType.WHITESWORD)
-            {
-                switch (dir)
-                {
-                    case Dir.UP:
-                        sprite = new Sprite(texture, 36, 154, 8, 16, 1); // Adjust sprite location for UP
-                        velocity = new Vector2(0, -10); // Move up
-                        break;
-                    case Dir.DOWN:
-                        sprite = new Sprite(texture, 36, 154, 8, 16, 1); // but flip it vertically 
-                        velocity = new Vector2(0, 10); // Move down
-                        break;
-                    case Dir.LEFT:
-                        sprite = new Sprite(texture, 45, 154, 16, 16, 1); // but flip it horizontally 
-                        velocity = new Vector2(-10, 0); // Move left
-                        break;
-                    case Dir.RIGHT:
-                        sprite = new Sprite(texture, 45, 154, 16, 16, 1); // Adjust sprite location for RIGHT
-                        velocity = new Vector2(10, 0); // Move right
-                        break;
-                }
+                Dir.UP => new Vector2(0, -Speed),
+                Dir.DOWN => new Vector2(0, Speed),
+                Dir.LEFT => new Vector2(-Speed, 0),
+                _ => new Vector2(Speed, 0),
+            };
+        }
 
-            }
+        // at full health the sword fires a beam across the room; otherwise it is a short swing in front of Link
+        public static LinkSwordProjectile Sword(Texture2D texture, Vector2 start, Dir dir, bool beam)
+        {
+            bool white = GameState.PlayerState.heldWeapon == WeaponType.WHITESWORD;
+            return new LinkSwordProjectile(texture, start, dir, white ? 36 : 1, white ? 45 : 10, 154,
+                flightFrames: beam ? 35 : 3, stillFrames: beam ? 10 : 4);
+        }
+
+        public static LinkSwordProjectile Arrow(Texture2D texture, Vector2 start, Dir dir)
+        {
+            return new LinkSwordProjectile(texture, start, dir, 1, 10, 185, flightFrames: 60, stillFrames: 0);
         }
 
         public bool isEnemyProjectile()
@@ -80,13 +57,13 @@ namespace FiveGuysFixed.Projectiles
 
         public void Update(GameTime gameTime)
         {
-            if (currentTime < flightTime)
+            if (currentTime < flightFrames)
             {
                 position += velocity;
             }
-            else if (currentTime >= flightTime + stillTime)
+            else if (currentTime >= flightFrames + stillFrames)
             {
-                isFinished = true;// mark fireball for removal
+                isFinished = true;
             }
             currentTime++;
 
@@ -95,17 +72,8 @@ namespace FiveGuysFixed.Projectiles
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (dir == Dir.LEFT) 
-            {
-                sprite.Draw(spriteBatch, position, null, 5.0f, SpriteEffects.FlipHorizontally);
-            }
-            else if (dir == Dir.DOWN) 
-            {
-                sprite.Draw(spriteBatch, position, null, 5.0f, SpriteEffects.FlipVertically);
-            } else 
-            { 
-                sprite.Draw(spriteBatch, position, null, 5.0f);
-            }
+            var flip = dir == Dir.LEFT ? SpriteEffects.FlipHorizontally : dir == Dir.DOWN ? SpriteEffects.FlipVertically : SpriteEffects.None;
+            sprite.Draw(spriteBatch, position, null, Scale, flip);
         }
 
         public bool IsFinished()
@@ -113,16 +81,13 @@ namespace FiveGuysFixed.Projectiles
             return isFinished;
         }
 
+        // centered on the drawn picture, same size
         public Rectangle BoundingBox
         {
             get
             {
-                return new Rectangle((int)position.X, (int)position.Y, sprite.Width, sprite.Height);
-            }
-            set
-            {
-                position.X = value.X;
-                position.Y = value.Y;
+                int w = (int)(sprite.Width * Scale), h = (int)(sprite.Height * Scale);
+                return new Rectangle((int)position.X - w / 2, (int)position.Y - h / 2, w, h);
             }
         }
     }

@@ -60,8 +60,21 @@ namespace FiveGuysFixed.LinkPlayer
                 return;
 
             ps.isAttacking = true;
-            GameState.roomManager.getCurrentRoom().Projectiles.Add(swordAnimation.GetSwordProjectile(ps.direction, ps.position));
+            bool beam = ps.health >= MaxHealth; // the sword beam only fires at full health
+            GameState.roomManager.getCurrentRoom().Projectiles.Add(swordAnimation.GetSwordProjectile(ps.direction, ps.position, beam));
             hitSound?.Play(volume: 0.3f, pitch: 0.0f, pan: 0.0f);
+        }
+
+        // fires an arrow if Link has the bow; each arrow costs one green rupee
+        public void ShootArrow()
+        {
+            var ps = GameState.PlayerState;
+            if (!ps.hasBow || ps.greenRupees < 1) return;
+
+            ps.greenRupees--;
+            GameState.roomManager.getCurrentRoom().Projectiles.Add(
+                LinkSwordProjectile.Arrow(GameState.contentLoader.swordTexture, ps.position, ps.direction));
+            hitSound?.Play(volume: 0.3f, pitch: 0.3f, pan: 0.0f);
         }
 
         // throws Link's boomerang in the facing direction; only one can be out at a time
@@ -83,7 +96,7 @@ namespace FiveGuysFixed.LinkPlayer
             projectiles.Add(new Boomerang(GameState.contentLoader.swordTexture, startPos.X, startPos.Y, velocity));
         }
 
-        // uses the item equipped in the B slot: a bomb costs one health, food heals one
+        // uses the item equipped in the B slot: drops a bomb (already paid for in the shop) or eats food (heals one)
         public void UseBItem()
         {
             var slot = GameState.EquippedB;
@@ -96,7 +109,6 @@ namespace FiveGuysFixed.LinkPlayer
                 {
                     GameState.PendingBomb = true;
                     GameState.PendingPos = GameState.PlayerState.position;
-                    TakeDamage(1);
                 }
                 else if (slot.Name == "Food")
                 {
@@ -115,7 +127,8 @@ namespace FiveGuysFixed.LinkPlayer
             }
             else
             {
-                Vector2 drawPos = GameState.PlayerState.position + GameState.PlayerState.transitionOffset;
+                var ps = GameState.PlayerState;
+                Vector2 drawPos = GameState.Smooth(ps.previousPosition, ps.position) + ps.transitionOffset;
                 linkSprite.Draw(_spriteBatch, drawPos);
             }
         }
@@ -171,15 +184,19 @@ namespace FiveGuysFixed.LinkPlayer
             ItemPickupSound = content.Load<SoundEffect>("item-pick-up");
         }
 
-        // full restart: fresh player, fresh rooms (enemies and items back), back to room 1
-        public void Reset()
+        // full restart: fresh player, fresh rooms (enemies and items back), back to room 1.
+        // keepStats: a retry inside the same run (R key, game over) keeps time, kills and deaths for the win screen.
+        public void Reset(bool keepStats = false)
         {
             GameState.PlayerState = new PlayerState(new Vector2(GameState.WindowWidth / 2, GameState.WindowHeight / 2));
             isInvincible = false;
+            MovementCommandManager.Clear();
             GameState.EquippedB = null;
             GameState.PendingBomb = false;
             GameState.collectedItems.Clear();
             GameState.itemsToRemove.Clear();
+            GameState.VisitedRooms.Clear();
+            if (!keepStats) GameState.Stats = new RunStats();
             GameState.roomManager.LoadRooms();
             GameState.roomManager.SwitchRoom(1);
         }
@@ -191,7 +208,7 @@ namespace FiveGuysFixed.LinkPlayer
             linkSprite.takeDamage();
             GameState.PlayerState.health -= damage;
             harmedSound?.Play();
-            if (GameState.PlayerState.health <= 0)
+            if (GameState.PlayerState.health <= 0 && GameStateManager.CurrentState is not GameOverState)
             {
                 GameStateManager.SetState(new GameOverState(game));
             }

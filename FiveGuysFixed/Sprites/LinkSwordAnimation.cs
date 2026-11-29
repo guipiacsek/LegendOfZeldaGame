@@ -144,9 +144,9 @@ namespace FiveGuysFixed.Animation
             totalFrames = 4;
         }
 
-        public IProjectile GetSwordProjectile(Dir dir, Vector2 position)
+        public IProjectile GetSwordProjectile(Dir dir, Vector2 position, bool beam)
         {
-            return new LinkSwordProjectile(GameState.contentLoader.swordTexture, position.X, position.Y, dir);
+            return LinkSwordProjectile.Sword(GameState.contentLoader.swordTexture, position, dir, beam);
         }
 
     }

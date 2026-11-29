@@ -230,7 +230,7 @@
 			<Block type="LeftDoorClose" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>
 			<Block type="BottomDoorOpen" x="640" y="800"/>
-			<Block type="RightDoorOpen" x="1200" y="440"/>
+			<Block type="RightDoorLocked" x="1200" y="440"/>
 
 			<Block type="Wall" x="640" y="440"/>
 			<Block type="Floor" x="0" y="0"/>
@@ -303,7 +303,7 @@
 	<Room id="5">
 		<Neighbor direction="left" id="4"/>
 		<Objects>
-			<Block type="LeftDoorOpen" x="80" y="440"/>
+			<Block type="LeftDoorLocked" x="80" y="440"/>
 			<Block type="TopDoorClose" x="640" y="80"/>
 			<Block type="BottomDoorClose" x="640" y="800"/>
 			<Block type="RightDoorClose" x="1200" y="440"/>
@@ -709,7 +709,7 @@
 
 
 	<!-- Room 10: With TWO doors - Left (Room 9), Up (Room 4) -->
-	<Room id="10">
+	<Room id="10" shutters="true">
 		<Neighbor direction="left" id="9"/>
 		<Neighbor direction="up" id="4"/>
 		<Objects>
@@ -936,7 +936,7 @@
 	</Room>
 
 
-	<Room id="13">
+	<Room id="13" shutters="true">
 		<Neighbor direction="left" id="12"/>
 		<Neighbor direction="up" id="9"/>
 		<Objects>
@@ -1012,7 +1012,7 @@
 	</Room>
 
 
-	<Room id="14">
+	<Room id="14" shutters="true">
 		<Neighbor direction="up" id="12"/>
 		<Neighbor direction="down" id="16"/>
 		<Objects>
@@ -1265,6 +1265,7 @@
 			<Block type="Wall" x="640" y="440"/>
 			<Block type="Floor" x="0" y="0"/>
 
+			<Item type="Key" x="10" y="4"/>
 			<Enemy type="Moblin" x="500" y="600"/>
 			<Enemy type="Moblin" x="300" y="500"/>
 			<Enemy type="Moblin" x="900" y="300"/>

@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using FiveGuysFixed.Blocks;
+using FiveGuysFixed.Collisions;
 using FiveGuysFixed.Common;
 using FiveGuysFixed.Enemies;
 using FiveGuysFixed.GameStates;
@@ -77,38 +78,7 @@ namespace FiveGuysFixed.RoomHandling
             DrawRoomContents(spriteBatch, GameState.previousRoomContents, prevPos);
             DrawRoomContents(spriteBatch, GameState.roomManager.getCurrentRoom(), currPos);
 
-            if (GameState.IsTransitioning)
-            {
-                float progress = GameState.transitionX;
-
-                Vector2 offset = Vector2.Zero;
-
-                //Rename variable  
-                int moveLink = 0;
-
-                switch (GameState.transitionDir)
-                {
-                    case Dir.LEFT:
-                        offset = new Vector2(progress * (screenWidth - moveLink), 0);
-                        break;
-                    case Dir.RIGHT:
-                        offset = new Vector2(-progress * (screenWidth - moveLink), 0);
-                        break;
-                    case Dir.UP:
-                        offset = new Vector2(0, progress * (screenHeight - moveLink));
-                        break;
-                    case Dir.DOWN:
-                        offset = new Vector2(0, -progress * (screenHeight - moveLink));
-                        break;
-                }
-
-                GameState.PlayerState.transitionOffset = offset;
-            }
-            else
-            {
-                GameState.PlayerState.transitionOffset = Vector2.Zero;
-                
-            }
+            GameState.PlayerState.transitionOffset = TransitionManager.PlayerOffset(GameState.transitionDir, GameState.transitionX);
 
             GameState.Player.Draw(spriteBatch);
 
@@ -131,58 +101,59 @@ namespace FiveGuysFixed.RoomHandling
 
         public static void Update(GameTime gameTime)
         {
+            var room = GameState.roomManager.getCurrentRoom();
+            room.UpdateShutters(GameState.Player.GetBoundingBox(70, 70));
+
             //Update Blocks
-            foreach (var block in GameState.roomManager.getCurrentRoom().Blocks)
+            foreach (var block in room.Blocks)
             {
                 block.Update(gameTime);
                 playerBlockCollisionResolver.Resolve(GameState.Player, block);
             }
 
-            // collisions only; Game1.UpdateProjectiles moves projectiles once per frame
-            var projectiles = GameState.roomManager.getCurrentRoom().Projectiles;
-            for (int i = 0; i < projectiles.Count; i++)
+            // collisions only; Game1.UpdateProjectiles moves projectiles once per frame.
+            // Loops run backwards because a hit removes the enemy (and the projectile) from its list.
+            var projectiles = room.Projectiles;
+            var enemies = room.Enemies;
+            for (int i = projectiles.Count - 1; i >= 0; i--)
             {
                 var projectile = projectiles[i];
                 projectileCollisionResolver.ResolvePlayerHit(GameState.Player, projectile);
 
-                var enemies = GameState.roomManager.getCurrentRoom().Enemies.ToList();
-                for (int j = 0; j < enemies.Count; j++)
+                for (int j = enemies.Count - 1; j >= 0 && i < projectiles.Count && projectiles[i] == projectile; j--)
                 {
-                    var e = enemies[j];
-                    projectileCollisionResolver.ResolveEnemyHit(projectile, e);
+                    projectileCollisionResolver.ResolveEnemyHit(projectile, enemies[j]);
                 }
             }
 
             // Update Enemies
-            foreach (IEnemy enemy in GameState.roomManager.getCurrentRoom().Enemies.ToList())
+            for (int i = enemies.Count - 1; i >= 0; i--)
             {
+                IEnemy enemy = enemies[i];
+                if (enemy is Enemy e) e.PreviousPosition = e.Position;
                 enemy.Update(gameTime);
                 playerEnemyCollisionResolver.Resolve(GameState.Player, enemy);
 
-                foreach (var block in GameState.roomManager.getCurrentRoom().Blocks)
+                foreach (var block in room.Blocks)
                 {
                     enemyBlockCollisionResolver.Resolve(enemy, block);
                 }
-
             }
 
-
             //Update Items
-            for (int i = GameState.roomManager.getCurrentRoom().Items.Count - 1; i >= 0; i--)
+            for (int i = room.Items.Count - 1; i >= 0; i--)
             {
-                IItem item = GameState.roomManager.getCurrentRoom().Items[i];
+                IItem item = room.Items[i];
                 item.Update(gameTime);
                 playerItemCollisionResolver.Resolve(GameState.Player, item);
             }
 
-            // Remove collected items **AFTER** checking all items  
+            // Remove collected items **AFTER** checking all items
             foreach (var item in GameState.itemsToRemove)
             {
-                GameState.roomManager.getCurrentRoom().Items.Remove(item);
+                room.Items.Remove(item);
             }
             GameState.itemsToRemove.Clear();
-
-
         }
     }
 }
