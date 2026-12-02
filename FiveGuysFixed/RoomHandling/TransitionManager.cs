@@ -71,6 +71,7 @@ namespace FiveGuysFixed.RoomHandling
             GameState.PlayerState.transitionOffset = Vector2.Zero;
 
             SaveGame.Save(); // checkpoint: every room you walk into
+            GameState.HUD.ShowBanner(destinationRoomId == GameState.ShopRoomId ? "THE SHOP" : $"ROOM {destinationRoomId}");
         }
 
     }

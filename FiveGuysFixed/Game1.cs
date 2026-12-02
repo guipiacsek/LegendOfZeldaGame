@@ -110,6 +110,8 @@ namespace FiveGuysFixed
             SoundEffect.MasterVolume = GameState.Volume;
         }
 
+        public bool IsFullScreen => _graphics.IsFullScreen;
+
         public void ToggleFullScreen()
         {
             if (_graphics.IsFullScreen)
@@ -151,6 +153,7 @@ namespace FiveGuysFixed
         private void Step()
         {
             totalSeconds += StepSeconds;
+            HUD.Ui.Time = totalSeconds;
             var stepTime = new GameTime(TimeSpan.FromSeconds(totalSeconds), TimeSpan.FromSeconds(StepSeconds));
 
             Input.Update();
@@ -242,18 +245,14 @@ namespace FiveGuysFixed
 
             GameState.Player.Draw(spriteBatch);
 
-            if (GameState.currentRoomID == GameState.ShopRoomId && !GameState.IsTransitioning)
-            {
-                spriteBatch.DrawString(GameState.contentLoader.DefaultFont, "SHOP  -  press X (or LB) to buy items", new Vector2(390, 200), Color.White);
-            }
-
             GameState.HUD.Draw(spriteBatch);
-            GameState.HUD.DrawBossBar(spriteBatch);
 
             foreach (var projectile in GameState.roomManager.getCurrentRoom().Projectiles)
             {
                 projectile.Draw(spriteBatch);
             }
+
+            GameState.HUD.DrawOverlay(spriteBatch);
         }
     }
 }

@@ -100,17 +100,8 @@ namespace FiveGuysFixed.Config
         // restores the saved run; returns false (and changes nothing) if there is no readable save
         public static bool Load()
         {
-            Data data;
-            try
-            {
-                if (!Exists) return false;
-                data = JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath));
-                if (data == null || !GameState.roomManager.rooms.ContainsKey(data.Room)) return false;
-            }
-            catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException)
-            {
-                return false;
-            }
+            Data data = Peek();
+            if (data == null || !GameState.roomManager.rooms.ContainsKey(data.Room)) return false;
 
             if (Enum.TryParse(data.Difficulty, out GameDifficulty difficulty))
                 DifficultyManager.Instance.SetDifficulty(difficulty);
@@ -152,6 +143,19 @@ namespace FiveGuysFixed.Config
             GameState.VisitedRooms.UnionWith(data.Visited);
             ps.position = ps.previousPosition = new Vector2(data.X, data.Y);
             return true;
+        }
+
+        // reads the save without applying it (title screen summary); null if there is none or it can't be read
+        public static Data Peek()
+        {
+            try
+            {
+                return Exists ? JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath)) : null;
+            }
+            catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
 
         public static void Delete()

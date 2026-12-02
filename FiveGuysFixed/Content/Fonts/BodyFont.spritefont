@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
   <Asset Type="Graphics:FontDescription">
-    <FontName>Arial</FontName>         
-    <Size>24</Size>                    
-    <Spacing>2</Spacing>               
-    <UseKerning>true</UseKerning>    
-    <Style>Regular</Style>           
+    <FontName>VT323-Regular.ttf</FontName>
+    <Size>24</Size>
+    <Spacing>0</Spacing>
+    <UseKerning>true</UseKerning>
+    <Style>Regular</Style>
+    <DefaultCharacter>?</DefaultCharacter>
     <CharacterRegions>
       <CharacterRegion>
-        <Start> </Start>
-        <End>~</End>                  
+        <Start>&#32;</Start>
+        <End>&#126;</End>
       </CharacterRegion>
     </CharacterRegions>
   </Asset>

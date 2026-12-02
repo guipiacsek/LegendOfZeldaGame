@@ -25,6 +25,13 @@ public class PlayerItemCollisionResolver
 
             ((Player)player).ItemPickupSound?.Play();
             item.Use();
+            string toast = item switch
+            {
+                FiveGuysFixed.Weapons___Items.Key => "GOT A KEY",
+                FiveGuysFixed.Weapons___Items.Heart or FiveGuysFixed.Weapons___Items.BluePotion => "HEALED",
+                _ => null,
+            };
+            if (toast != null) GameState.HUD.ShowToast(toast);
 
             GameState.collectedItems.Add(item);
             GameState.itemsToRemove.Add(item);

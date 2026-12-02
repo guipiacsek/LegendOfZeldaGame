@@ -39,12 +39,12 @@ namespace FiveGuysFixed.GameStates
         public static SoundEffect hitSound;
 
         public Texture2D HudTexture;
-        public Texture2D miniMapTexture;
         public Texture2D darkModeTexture;
         public Texture2D Pixel; // 1x1 white, for bars, boxes and overlays (made by Game1)
 
-        // game font
-        public SpriteFont DefaultFont;
+        // fonts: Press Start 2P (8 px, drawn scaled) and VT323, both OFL; see Content/Fonts
+        public SpriteFont PixelFont;
+        public SpriteFont BodyFont;
         #endregion
 
         public ContentLoader() { }
@@ -57,7 +57,8 @@ namespace FiveGuysFixed.GameStates
             LoadItemTextures(content);
             LoadUITextures(content);
 
-            DefaultFont = content.Load<SpriteFont>("DefaultFont");
+            PixelFont = content.Load<SpriteFont>("Fonts/PixelFont");
+            BodyFont = content.Load<SpriteFont>("Fonts/BodyFont");
         }
 
         #region Private Loading Methods
@@ -100,7 +101,6 @@ namespace FiveGuysFixed.GameStates
         private void LoadUITextures(ContentManager content)
         {
             HudTexture = content.Load<Texture2D>("HUDClean");
-            miniMapTexture = content.Load<Texture2D>("Minimap1");
 
             darkModeTexture = content.Load<Texture2D>("darkmode");
 
